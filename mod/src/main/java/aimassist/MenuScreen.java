@@ -1,0 +1,186 @@
+package aimassist;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+
+/** Игровое меню настроек: категории слева, параметры справа. Всё сохраняется при закрытии. */
+public class MenuScreen extends Screen {
+    private final Screen parent;
+    private static int tab = 0;
+    private static final String[] TABS = {"Наводка", "Триггербот", "Подсветка", "Автототем", "Инвентарь", "Узор", "Интерфейс"};
+
+    public MenuScreen(Screen parent) {
+        super(Component.literal("Espada"));
+        this.parent = parent;
+    }
+
+    // ---------- виджеты-помощники ----------
+    static Component onOff(String label, boolean on) {
+        return Component.literal(label + ": " + (on ? "§aВКЛ" : "§cВЫКЛ"));
+    }
+
+    static Button toggle(int x, int y, int w, String label, BooleanSupplier get, Consumer<Boolean> set) {
+        return Button.builder(onOff(label, get.getAsBoolean()), b -> {
+            set.accept(!get.getAsBoolean());
+            b.setMessage(onOff(label, get.getAsBoolean()));
+        }).bounds(x, y, w, 20).build();
+    }
+
+    static class Slider extends AbstractSliderButton {
+        final String label, unit;
+        final double min, max, step;
+        final DoubleConsumer set;
+
+        Slider(int x, int y, int w, String label, double min, double max, double step, double cur, String unit, DoubleConsumer set) {
+            super(x, y, w, 20, Component.empty(), Mth.clamp((cur - min) / (max - min), 0, 1));
+            this.label = label; this.min = min; this.max = max; this.step = step; this.unit = unit; this.set = set;
+            updateMessage();
+        }
+
+        double val() {
+            double v = min + this.value * (max - min);
+            return Mth.clamp(Math.round(v / step) * step, min, max);
+        }
+
+        @Override
+        protected void updateMessage() {
+            double v = val();
+            String t = (step >= 1 ? String.valueOf((long) v) : String.format("%.2f", v));
+            setMessage(Component.literal(label + ": " + t + (unit == null ? "" : unit)));
+        }
+
+        @Override
+        protected void applyValue() { set.accept(val()); }
+    }
+
+    // ---------- цвет: rgb -> (оттенок, насыщенность) ----------
+    static float[] hueSat(int rgb) {
+        float r = (rgb >> 16 & 255) / 255f, g = (rgb >> 8 & 255) / 255f, b = (rgb & 255) / 255f;
+        float max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b)), d = max - min, h = 0;
+        if (d > 0) {
+            if (max == r) h = ((g - b) / d) % 6; else if (max == g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+            h *= 60; if (h < 0) h += 360;
+        }
+        return new float[]{h, max == 0 ? 0 : d / max};
+    }
+    private float hue, sat, fhue, fsat;
+
+    private void applyColor() {
+        int rgb = Mth.hsvToRgb(hue / 360f, sat, 1f) & 0xFFFFFF;
+        Aim.cfg.hitColor = String.format("#%06x", rgb);
+    }
+
+    private void applyFxColor() {
+        int rgb = Mth.hsvToRgb(fhue / 360f, fsat, 1f) & 0xFFFFFF;
+        Aim.cfg.fxColor = String.format("#%06x", rgb);
+    }
+
+    // ---------- сборка экрана ----------
+    @Override
+    protected void init() {
+        Aim.Cfg c = Aim.cfg;
+        int x0 = this.width / 2 - 170, top = Math.max(40, this.height / 2 - 90), cx = x0 + 104, cw = 236;
+
+        for (int i = 0; i < TABS.length; i++) {
+            final int idx = i;
+            this.addRenderableWidget(Button.builder(Component.literal((i == tab ? "§d▶ §f" : "") + TABS[i]), b -> {
+                tab = idx;
+                this.rebuildWidgets();
+            }).bounds(x0, top + i * 22, 96, 20).build());
+        }
+        this.addRenderableWidget(Button.builder(Component.literal("Готово"), b -> this.onClose())
+            .bounds(this.width / 2 - 60, top + TABS.length * 22 + 8, 120, 20).build());
+
+        int y = top;
+        switch (tab) {
+            case 0 -> {
+                addRenderableWidget(toggle(cx, y, cw, "Автонаводка", () -> c.enabled, v -> c.enabled = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Показывать круг", () -> c.showCircle, v -> c.showCircle = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Только при атаке", () -> c.onlyOnAttack, v -> c.onlyOnAttack = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Радиус круга", 1, 45, 1, c.radius, "°", v -> c.radius = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Сила наводки", 5, 100, 1, c.smooth * 100, "%", v -> c.smooth = v / 100)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Дистанция", 2, 10, 1, c.range, " бл.", v -> c.range = v));
+            }
+            case 1 -> {
+                addRenderableWidget(toggle(cx, y, cw, "Триггербот", () -> c.trigger, v -> c.trigger = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Готовность удара", 50, 100, 1, c.triggerCooldown * 100, "%", v -> c.triggerCooldown = v / 100));
+            }
+            case 2 -> {
+                float[] hs = hueSat(Aim.parseHitRgb());
+                hue = hs[0]; sat = hs[1];
+                addRenderableWidget(toggle(cx, y, cw, "Подсветка удара", () -> c.hitFx, v -> c.hitFx = v)); y += 24;
+                addRenderableWidget(Button.builder(Component.literal("Эффект: " + ("rainbow".equals(c.hitMode) ? "Радуга" : "Переливание")), b -> {
+                    c.hitMode = "rainbow".equals(c.hitMode) ? "pulse" : "rainbow";
+                    b.setMessage(Component.literal("Эффект: " + ("rainbow".equals(c.hitMode) ? "Радуга" : "Переливание")));
+                }).bounds(cx, y, cw, 20).build()); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Цвет (оттенок)", 0, 360, 1, hue, "°", v -> { hue = (float) v; applyColor(); })); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Цвет (насыщенность)", 0, 100, 1, sat * 100, "%", v -> { sat = (float) (v / 100); applyColor(); })); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Длительность", 300, 3000, 100, c.hitDuration, " мс", v -> c.hitDuration = (int) v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Яркость", 10, 80, 1, c.hitAlpha * 100, "%", v -> c.hitAlpha = v / 100));
+            }
+            case 3 -> {
+                addRenderableWidget(toggle(cx, y, cw, "Автототем", () -> c.autoTotem, v -> c.autoTotem = v)); y += 24;
+                addRenderableWidget(Button.builder(Component.literal("Режим: " + ("always".equals(c.totemMode) ? "всегда" : "при низком HP")), b -> {
+                    c.totemMode = "always".equals(c.totemMode) ? "lowhp" : "always";
+                    b.setMessage(Component.literal("Режим: " + ("always".equals(c.totemMode) ? "всегда" : "при низком HP")));
+                }).bounds(cx, y, cw, 20).build()); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "HP не больше", 1, 40, 1, c.totemHp, "", v -> c.totemHp = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.totemDelay, " тик", v -> c.totemDelay = (int) v));
+            }
+            case 5 -> {
+                float[] fs = hueSat(TargetFx.parse(c.fxColor));
+                fhue = fs[0]; fsat = fs[1];
+                addRenderableWidget(toggle(cx, y, cw, "Узор на цели", () -> c.targetFx, v -> c.targetFx = v)); y += 24;
+                addRenderableWidget(Button.builder(Component.literal("Узор: " + TargetFx.name(c.fxPattern)), b -> {
+                    c.fxPattern = TargetFx.next(c.fxPattern);
+                    b.setMessage(Component.literal("Узор: " + TargetFx.name(c.fxPattern)));
+                }).bounds(cx, y, cw, 20).build()); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Разноцветные", () -> c.fxMulti, v -> c.fxMulti = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Радуга", () -> c.fxRainbow, v -> c.fxRainbow = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Цвет (оттенок)", 0, 360, 1, fhue, "°", v -> { fhue = (float) v; applyFxColor(); })); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Цвет (насыщенность)", 0, 100, 1, fsat * 100, "%", v -> { fsat = (float) (v / 100); applyFxColor(); })); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Яркость", 10, 100, 1, c.fxAlpha * 100, "%", v -> c.fxAlpha = v / 100)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Держится после удара", 1, 60, 1, c.fxHold, " с", v -> c.fxHold = v));
+            }
+            case 6 -> {
+                addRenderableWidget(toggle(cx, y, cw, "Прочность брони (HUD)", () -> c.armorHud, v -> c.armorHud = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Компактный чат", () -> c.compactChat, v -> c.compactChat = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Ширина чата", 20, 100, 1, c.chatWidth, "%", v -> c.chatWidth = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Высота чата", 20, 100, 1, c.chatHeight, "%", v -> c.chatHeight = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Размер текста чата", 50, 100, 1, c.chatScale, "%", v -> c.chatScale = v));
+            }
+            default -> {
+                addRenderableWidget(toggle(cx, y, cw, "Авто-броня", () -> c.autoArmor, v -> c.autoArmor = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Лучшее оружие", () -> c.autoWeapon, v -> c.autoWeapon = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Слот оружия", 1, 9, 1, c.weaponSlot, "", v -> c.weaponSlot = (int) v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.invDelay, " тик", v -> c.invDelay = (int) v));
+            }
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        super.render(g, mouseX, mouseY, delta);
+        String t = "Espada — " + TABS[tab];
+        int top = Math.max(40, this.height / 2 - 90);
+        g.drawString(this.font, t, this.width / 2 - this.font.width(t) / 2, top - 22, 0xFFFFB6C8, true);
+    }
+
+    @Override
+    public void onClose() {
+        Aim.save();
+        Aim.applyChat(this.minecraft);
+        this.minecraft.setScreen(this.parent);
+    }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
+}

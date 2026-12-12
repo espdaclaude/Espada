@@ -1,0 +1,903 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Espada</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+:root{--bg:#07080c;--panel:#0d0f15;--line:rgba(255,255,255,.07);--acc:#5b6cff;--acc2:#3a46b5;--hi:#8f9bff;--tx:#eceef6;--mu:#767c90}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:Segoe UI,Inter,sans-serif;color:var(--tx);background:radial-gradient(900px 500px at 15% 105%,#141a33 0%,transparent 60%),radial-gradient(700px 400px at 100% 0%,#0e1222 0%,transparent 60%),var(--bg);border:1px solid #1a1d28;border-radius:12px}
+#top{position:relative;z-index:3;height:42px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);-webkit-app-region:drag}
+#top .br{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+#top .badge{margin-left:6px;font-size:10.5px;letter-spacing:1.5px;border:1px solid #3a4170;color:#c4caf0;padding:4px 10px;border-radius:6px;font-weight:600}
+#top .sp{flex:1}
+.lang{display:flex;background:#12141c;border:1px solid var(--line);border-radius:8px;padding:2px;margin-right:22px;-webkit-app-region:no-drag}
+.lang button{padding:5px 11px;font-size:11px;font-weight:700;background:transparent;color:#8a90a4;border-radius:6px}
+.lang button.on{background:var(--acc);color:#fff}
+.wb{-webkit-app-region:no-drag;width:34px;height:30px;padding:0;background:transparent;color:#b9bdd0;font-size:16px;border-radius:6px}
+.wb:hover{background:#1a1d28;transform:none}
+#side{position:absolute;z-index:2;top:43px;bottom:0;left:0;width:78px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
+.nv{width:58px;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;background:transparent;color:#9aa0b4;border:1px solid transparent;border-radius:12px;font-weight:500}
+.nv svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nv:hover{color:#fff;transform:none}
+.nv.on{background:linear-gradient(180deg,#161a2a,#12141c);border-color:#343b66;color:#fff;box-shadow:0 0 18px rgba(91,108,255,.25)}
+.nv.on svg{fill:currentColor}
+#side .sp{flex:1}
+#ava{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6a7aff,#3a46b5);display:flex;align-items:center;justify-content:center;font-weight:800;margin-top:6px}
+#main{position:absolute;z-index:1;top:43px;left:78px;right:0;bottom:0}
+.page{display:none;position:absolute;inset:0;padding:26px 32px;overflow-y:auto;animation:in .35s ease both}
+.page.on{display:block}
+.page::-webkit-scrollbar{width:6px}.page::-webkit-scrollbar-thumb{background:#8f9bff44;border-radius:3px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--hi);font-weight:700}
+h1{margin:6px 0 8px;font-size:30px;font-weight:700;letter-spacing:.3px}
+h2{margin:0 0 14px;font-size:22px}
+.sub{color:var(--mu);font-size:13.5px;margin-bottom:22px}
+#off{position:absolute;top:22px;right:30px;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:9px 14px;background:#10121a}
+#off i{width:8px;height:8px;border-radius:50%;background:#2fd36b;box-shadow:0 0 8px #2fd36b}
+.build{display:flex;align-items:center;gap:16px;width:252px;padding:16px 18px;border-radius:16px;border:1px solid var(--hi);background:linear-gradient(135deg,#1a2040,#0f1118);box-shadow:0 0 30px rgba(91,108,255,.28)}
+.build .ic{width:50px;height:50px;border-radius:13px;background:#161924;border:1px solid #2b3158;display:flex;align-items:center;justify-content:center}
+.build b{font-size:22px;display:block;margin-bottom:4px}
+.tag{display:inline-block;font-size:9.5px;letter-spacing:1px;font-weight:700;color:#b5bdff;border:1px solid #3a4170;background:#161a2a;border-radius:5px;padding:2px 7px;margin-right:6px}
+.build small{color:#9aa0b4;font-size:12px}
+.build .rd{margin-left:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--hi);display:flex;align-items:center;justify-content:center}
+.build .rd:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--hi)}
+.card{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:16px}
+.news li{list-style:none;display:flex;gap:10px;align-items:center;font-size:13.5px;margin:10px 0 0}
+.news ul{margin:12px 0 0;padding:0}
+.news .h{display:flex;gap:10px;align-items:center;font-size:13px}
+.news .h a{margin-left:auto;color:var(--hi);font-size:12px;font-weight:700;cursor:pointer}
+.dot{width:18px;height:18px;border-radius:5px;background:#17241c;color:#4fe08a;font-size:12px;display:flex;align-items:center;justify-content:center;border:1px solid #244a33}
+.dot.g{background:#141720;color:#8a90a4;border-color:#262a35}
+#log{height:84px;overflow:auto;font:11.5px Consolas,monospace;color:#9aa0b4;white-space:pre-wrap;margin-top:16px;background:#090a0f;border:1px solid var(--line);border-radius:12px;padding:10px}
+#dock{position:absolute;left:28px;right:28px;bottom:22px;display:flex;align-items:center;padding:14px 16px 14px 20px;border:1px solid var(--line);border-radius:16px;background:rgba(13,15,21,.92);z-index:2}
+#dock .st{padding-right:22px;margin-right:22px;border-right:1px solid var(--line)}
+#dock .st:last-of-type{border:0}
+#dock small{display:block;font-size:10px;letter-spacing:1.5px;color:var(--mu);font-weight:700;margin-bottom:4px}
+#dock b{font-size:17px}
+#bar{position:absolute;left:16px;right:16px;top:-1px;height:2px;background:transparent;overflow:hidden;border-radius:2px}
+#bar div{height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--hi));transition:width .3s}
+button{font-family:inherit;cursor:pointer;border:0;transition:transform .15s,opacity .2s,background .2s}
+button:hover{transform:translateY(-1px)}button:active{transform:scale(.98)}button:disabled{opacity:.55;transform:none}
+#play{margin-left:auto;display:flex;align-items:center;gap:10px;padding:16px 38px;border-radius:13px;background:linear-gradient(135deg,#6a7aff,#3a46b5);color:#fff;font-size:16px;font-weight:700;box-shadow:0 8px 26px rgba(91,108,255,.4)}
+button.sec{background:#1a1d28;color:#e4e7f5;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line)}
+label{display:block;font-size:11.5px;color:var(--mu);margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;background:#10121a;border:1px solid #262a3a;border-radius:10px;color:#fff;font-size:14px;outline:0;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--hi)}
+input[type=checkbox]{width:auto;accent-color:var(--acc)}input[type=range]{padding:0;accent-color:var(--hi)}
+input[type=color]{width:64px;height:40px;padding:3px;cursor:pointer}
+textarea{height:60px;font:13px Consolas,monospace}
+.row{display:flex;gap:12px;margin-bottom:12px;align-items:end}.col{flex:1}
+.chk{display:flex;gap:7px;align-items:center;color:var(--tx);font-size:13.5px;margin:0 8px 8px 0;white-space:nowrap}
+.card h3{margin:0 0 12px;font-size:14px;letter-spacing:.5px}
+small.hint{color:var(--mu);font-size:12px}
+.help p{color:#c3c7d6;font-size:14px;line-height:1.6;margin:0 0 10px}
+code{background:#161923;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12.5px;color:#c9d0ff}
+#modal{position:fixed;inset:0;z-index:9;background:rgba(4,5,8,.8);display:none;align-items:center;justify-content:center}
+#modal.show{display:flex}
+#modal .box{width:380px;background:#10121a;border:1px solid #343b66;border-radius:16px;padding:24px;text-align:center}
+#modal h2{font-size:18px;margin:0 0 8px}#modal p{margin:0 0 18px;color:var(--mu);font-size:14px}
+#modal .btns{display:flex;gap:10px}#modal button{flex:1}
+#modal .ok{background:linear-gradient(135deg,#6a7aff,#3a46b5);color:#fff;padding:11px;border-radius:10px;font-weight:700}
+
+.skrow{display:flex;gap:18px;height:446px}
+#skview{position:relative;flex:1;border:1px solid var(--line);border-radius:16px;background:radial-gradient(circle at 50% 38%,#151a2c,#08090d);perspective:950px;overflow:hidden;cursor:grab}
+#skview.drag{border-color:var(--hi);box-shadow:0 0 24px rgba(143,155,255,.25) inset}
+#skview:active{cursor:grabbing}
+#sk3d{position:absolute;left:50%;top:49%;width:0;height:0;transform-style:preserve-3d}
+.pt,.bx{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.fc{position:absolute;left:0;top:0;background-size:100% 100%;image-rendering:pixelated;backface-visibility:hidden}
+#skdrop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;color:var(--mu);text-align:center;padding:20px}
+#skdrop b{color:var(--tx);font-size:16px}
+.skctl{width:228px;display:flex;flex-direction:column;gap:4px}
+.skctl button{width:100%}
+#skmsg{font-size:12px;color:var(--hi);min-height:16px}
+.pk{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.pk .chk{flex:1;margin:0;overflow:hidden}.pk .chk span{overflow:hidden;text-overflow:ellipsis}.pk small{color:var(--mu)}
+.pk button.sec{padding:4px 10px}
+#pkdrop{margin-top:14px;border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--mu);display:flex;flex-direction:column;gap:6px;align-items:center}
+#pkdrop b{color:var(--tx);font-size:15px}#pkdrop.drag{border-color:var(--hi);box-shadow:0 0 24px rgba(143,155,255,.25) inset}
+
+/* ---- анимации: только transform/opacity (на GPU); фоновые встают на паузу при html.idle ---- */
+:root{--ap:running}html.idle{--ap:paused}
+#amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#amb i{position:absolute;width:560px;height:560px;border-radius:50%;will-change:transform;animation:drift 26s ease-in-out infinite alternate;animation-play-state:var(--ap)}
+#amb i:nth-child(1){left:-190px;bottom:-280px;background:radial-gradient(circle,rgba(91,108,255,.2),transparent 65%)}
+#amb i:nth-child(2){right:-210px;top:-300px;background:radial-gradient(circle,rgba(140,100,255,.14),transparent 65%);animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(90px,-60px,0) scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.page.on>*{animation:rise .5s cubic-bezier(.22,.8,.24,1) backwards}
+.page.on>*:nth-child(2){animation-delay:.05s}.page.on>*:nth-child(3){animation-delay:.1s}.page.on>*:nth-child(4){animation-delay:.15s}
+.page.on>*:nth-child(5){animation-delay:.2s}.page.on>*:nth-child(6){animation-delay:.25s}.page.on>*:nth-child(n+7){animation-delay:.3s}
+.pk{animation:rise .4s cubic-bezier(.22,.8,.24,1) backwards}
+.card,.pk,.build,#dock,#off{transition:border-color .25s,background-color .25s}
+.card:hover,.pk:hover{border-color:rgba(143,155,255,.3);background-color:rgba(255,255,255,.035)}
+.nv{position:relative;transition:color .2s,background .25s,border-color .25s,box-shadow .25s}
+.nv::before{content:"";position:absolute;left:-9px;top:50%;width:3px;height:0;border-radius:2px;background:var(--hi);transform:translateY(-50%);transition:height .3s cubic-bezier(.3,1.4,.5,1)}
+.nv.on::before{height:26px}
+.nv svg{transition:transform .25s}.nv:hover svg{transform:scale(1.14)}
+.lang button,.tag,input,select,button.sec{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,transform .15s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}button.chip{padding:7px 13px;font-size:13px}button.chip.on{background:var(--acc);border-color:var(--hi);color:#fff;box-shadow:0 0 14px rgba(91,108,255,.35)}
+.fxprev{display:flex;gap:20px;align-items:center;margin:2px 0 10px}.fxprev canvas{width:220px;height:300px;flex:none;border-radius:14px;border:1px solid var(--line);background:#090b12}.fxinfo b{display:block;font-size:16px;margin-bottom:6px}.fxinfo p{margin:0 0 10px;color:var(--mu);font-size:13px;line-height:1.5}
+button.sec:hover{background:#222637;border-color:rgba(143,155,255,.3)}
+#play{position:relative;overflow:hidden;transition:transform .15s,box-shadow .3s}
+#play:hover{box-shadow:0 10px 36px rgba(91,108,255,.55)}
+#play::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(0) skewX(-18deg);animation:sheen 5s ease-in-out infinite;animation-play-state:var(--ap)}
+@keyframes sheen{0%,62%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(560%) skewX(-18deg)}}
+.build{position:relative}
+.build::after{content:"";position:absolute;inset:-1px;border-radius:16px;box-shadow:0 0 38px rgba(91,108,255,.55);opacity:0;pointer-events:none;animation:breathe 4.5s ease-in-out infinite;animation-play-state:var(--ap)}
+@keyframes breathe{0%,100%{opacity:0}50%{opacity:.7}}
+#off i{animation:pulse 2.6s ease-in-out infinite;animation-play-state:var(--ap)}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.55}}
+#modal.show .box{animation:pop .3s cubic-bezier(.22,1.2,.36,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+#pkdrop,#skview{transition:border-color .25s,box-shadow .25s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#capebox{margin-top:18px}
+.cphead{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.cphead b{font-size:15px}
+.seg{display:flex;gap:6px}
+.seg button{padding:7px 12px;font-size:12.5px}
+.seg button.on{background:linear-gradient(135deg,#6a7aff,#3a46b5);color:#fff;border-color:transparent}
+#cpname{margin-left:auto;font-size:12.5px;color:var(--hi)}
+#cpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;max-height:238px;overflow-y:auto;padding:2px 4px 2px 0}
+#cpgrid::-webkit-scrollbar{width:6px}#cpgrid::-webkit-scrollbar-thumb{background:#8f9bff44;border-radius:3px}
+.cp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border:1px solid var(--line);border-radius:10px;background:#10121a;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s}
+.cp:hover{border-color:#343b66;transform:translateY(-1px)}
+.cp.on{border-color:var(--hi);box-shadow:0 0 14px rgba(143,155,255,.3)}
+.cp canvas{width:30px;height:48px;image-rendering:pixelated}
+.cp .no{height:48px;display:flex;align-items:center;font-size:22px;color:var(--mu)}
+.cp small{font-size:10px;color:var(--mu);text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp i{position:absolute;top:3px;right:5px;font-style:normal;font-size:9px;color:var(--hi)}
+.wgc{width:100%;height:100%;display:block}
+
+#cpdrawer{position:absolute;z-index:6;left:78px;right:0;bottom:0;height:252px;box-sizing:border-box;padding:14px 22px 10px;display:flex;flex-direction:column;background:rgba(12,14,22,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid #2b3050;border-radius:18px 18px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.55);transform:translateY(104%);visibility:hidden;transition:transform .45s cubic-bezier(.22,.8,.24,1),visibility 0s .45s}
+#cpdrawer.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.22,.8,.24,1),visibility 0s}
+#cpdrawer #cpgrid{flex:1;min-height:0;max-height:none}
+#cpdrawer .hint{margin-top:6px}
+#cpclose{padding:5px 10px;font-size:12px;margin-left:10px}
+#sk3d{transition:top .45s cubic-bezier(.22,.8,.24,1)}
+#p-skin.cpo #sk3d{top:30%}
+.nv.act{background:linear-gradient(180deg,#161a2a,#12141c);border-color:#343b66;color:#fff;box-shadow:0 0 18px rgba(91,108,255,.25)}
+.nv.act svg{fill:currentColor}
+
+#cpbtn{display:none;position:absolute;z-index:5;left:94px;bottom:14px;align-items:center;gap:7px;padding:7px 13px;border-radius:10px;background:#1a1d28;color:#e4e7f5;font-size:12.5px;font-weight:600;border:1px solid var(--line);transition:opacity .3s,background-color .2s,border-color .2s,box-shadow .2s,transform .15s}
+#cpbtn.show{display:flex;animation:in .35s ease both}
+#cpbtn:hover{border-color:#343b66;box-shadow:0 0 14px rgba(91,108,255,.25)}
+#cpbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cpbtn.act{opacity:0;pointer-events:none}
+#cpup{padding:7px 12px;font-size:12.5px;background:linear-gradient(135deg,#232845,#1a1d28);border-color:#343b66}
+#cpdrawer.drag{border-top-color:var(--hi);box-shadow:0 -14px 44px rgba(0,0,0,.55),0 0 26px rgba(143,155,255,.3) inset}
+.cp .plus{height:48px;display:flex;align-items:center;font-size:26px;color:var(--hi)}
+.cdel{position:absolute;top:2px;left:5px;font-size:10px;color:var(--mu);font-weight:400;cursor:pointer;padding:1px 3px;border-radius:4px}
+.cdel:hover{color:#ff6b7a;background:rgba(255,107,122,.15)}
+
+/* ---- вкладки: плавная подсветка цветами фоновых пятен ---- */
+:root{--blob1:91,108,255;--blob2:140,100,255}
+#navhl{position:absolute;left:10px;width:58px;top:0;height:0;border-radius:12px;pointer-events:none;opacity:0;
+ background:linear-gradient(150deg,rgba(var(--blob1),.34),rgba(var(--blob2),.26));
+ border:1px solid rgba(var(--blob2),.5);box-shadow:0 0 22px rgba(var(--blob1),.32),inset 0 0 14px rgba(var(--blob2),.12)}
+#navhl.rdy{opacity:1;transition:transform .42s cubic-bezier(.3,1.15,.4,1),height .3s ease}
+.nv.on,.nv.act{background:transparent;border-color:transparent;box-shadow:none;color:#fff}
+.nv::before{background:linear-gradient(180deg,rgb(var(--blob1)),rgb(var(--blob2)))}
+.nv.on svg{filter:drop-shadow(0 0 5px rgba(var(--blob2),.7))}
+.page.leave{animation:none;opacity:0;transform:translateY(-5px);transition:opacity .13s ease,transform .13s ease}
+@media (prefers-reduced-motion:reduce){#navhl.rdy{transition:none}.page.leave{transition:none}}
+#upd{display:none;position:fixed;z-index:50;right:16px;top:54px;max-width:300px;padding:12px 14px;background:#12141c;border:1px solid #343b66;border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,.5);font-size:12.5px;line-height:1.4}
+#upd.on{display:block}
+#upd b{display:block;margin-bottom:4px;color:var(--hi)}
+#upd .ub{display:flex;gap:8px;margin-top:10px}
+#upd button{padding:6px 12px;font-size:12px;border-radius:8px}
+#updGo{background:#5b6cff;color:#fff}
+#updNo{background:#1a1d28;color:#eceef6;border:1px solid #343b66}
+#updN{display:none;max-height:96px;overflow:auto;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);white-space:pre-wrap;color:#c4caf0;font-size:12px;-webkit-user-select:text;user-select:text}
+#updN.on{display:block}
+#updBar{height:4px;background:#1a1d28;border-radius:2px;margin-top:8px;overflow:hidden}
+#updBar i{display:block;height:100%;width:0;background:var(--acc)}
+</style></head><body>
+<div id="amb"><i></i><i></i></div>
+<div id="upd"><b id="updT"></b><span id="updM"></span><div id="updN"></div><div id="updBar"><i></i></div><div class="ub"><button id="updGo" style="display:none"></button><button id="updNo" style="display:none"></button></div></div>
+<div id="top">
+ <div class="br"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="#8f9bff"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>Espada<span class="badge">LOADER</span></div>
+ <div class="sp"></div>
+ <div class="lang"><button data-l="ru" class="on">RU</button><button data-l="en">EN</button><button data-l="uk">UA</button></div>
+ <button class="wb" id="wmin">&#8211;</button><button class="wb" id="wcls">&#10005;</button>
+</div>
+<div id="side">
+ <div id="navhl"></div>
+ <button class="nv on" data-p="home"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span data-t="n_play">Играть</span></button>
+ <button class="nv" data-p="news"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9h7M8.5 13h7M8.5 16.5h4"/></svg><span data-t="n_news">Новости</span></button>
+ <button class="nv" data-p="prof"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg><span data-t="n_prof">Профиль</span></button>
+ <button class="nv" data-p="skin"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="7" rx="1"/><path d="M6 21v-8a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v8"/><path d="M12 12v9"/></svg><span data-t="n_skin">Скин</span></button>
+ <button class="nv" data-p="packs"><svg viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg><span data-t="n_packs">Ресурспаки</span></button>
+ <button class="nv" data-p="opt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span data-t="n_opt">Опции</span></button>
+ <div class="sp"></div>
+ <button class="nv" data-p="help"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H10l-4 4v-4H5z"/></svg><span data-t="n_help">Помощь</span></button>
+ <div id="ava">A</div>
+</div>
+<div id="main">
+
+<section class="page on" id="p-home">
+ <div id="off"><i></i>OFFLINE</div>
+ <div class="eyebrow" data-t="welcome">С ВОЗВРАЩЕНИЕМ</div>
+ <h1 id="hnick">Player</h1>
+ <div class="sub" data-t="sub">Выберите сборку и нажмите «Играть» — файлы скачиваются автоматически.</div>
+ <div class="build"><div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="#8f9bff"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></div>
+  <div><b id="bver">1.21.11</b><span class="tag">AIM</span><small data-t="avail">Доступно</small></div><div class="rd"></div></div>
+ <div class="card news"><div class="h"><span class="tag" style="margin:0" data-t="new">НОВОЕ</span><b>12.12.2026</b><span class="tag" style="margin:0">v1.0</span><a data-go="news" data-t="allnews">Все новости →</a></div>
+  <ul><li><span class="dot">+</span><span data-t="nw1">Автонаводка в круге</span></li><li><span class="dot g">•</span><span>Minecraft 1.21.11 · Fabric</span></li></ul></div>
+ <div id="log"></div>
+ <div id="dock"><div id="bar"><div></div></div>
+  <div class="st"><small data-t="build">СБОРКА</small><b id="dver">1.21.11</b></div>
+  <div class="st"><small data-t="mem">ПАМЯТЬ</small><b id="dram">4 GB</b></div>
+  <button id="play"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M5 3v18l16-9z"/></svg><span id="playTxt" data-t="play">Играть</span></button></div>
+</section>
+
+<section class="page" id="p-news"><h2 data-t="n_news">Новости</h2>
+ <div class="card news" style="margin-top:0"><div class="h"><span class="tag" style="margin:0" data-t="new">НОВОЕ</span><b>12.12.2026</b><span class="tag" style="margin:0">v1.0</span></div>
+  <ul><li><span class="dot">+</span><span data-t="nw1">Автонаводка в круге</span></li><li><span class="dot">+</span><span data-t="nw2">Автототем и менеджер инвентаря</span></li><li><span class="dot g">•</span><span data-t="nw3">Java 21 скачивается автоматически</span></li></ul></div></section>
+
+<section class="page" id="p-prof"><h2 data-t="n_prof">Профиль</h2>
+ <div class="card" style="margin-top:0"><div class="row">
+  <div class="col"><label data-t="nick">Ник</label><input id="nick" maxlength="16" placeholder="Player"></div>
+  <div style="width:140px"><label data-t="ver">Версия</label><select id="ver"></select></div></div>
+  <label><span data-t="ram">ОЗУ</span>: <b id="ramv">4</b> GB</label><input id="ram" type="range" min="2" max="16" value="4"></div></section>
+
+<section class="page" id="p-skin"><h2 data-t="n_skin">Скин</h2>
+ <div class="skrow">
+  <div id="skview"><div id="sk3d"></div><div id="skdrop"><b data-t="sk_drop">Перетащите PNG-скин сюда</b><small data-t="sk_or">или нажмите «Выбрать файл» · 64×64 или 64×32</small></div></div>
+  <div class="skctl">
+   <button class="sec" id="skpick" data-t="sk_pick">Выбрать файл</button><input type="file" id="skfile" accept="image/png" hidden>
+   <div id="skmsg"></div>
+   <label class="chk"><input type="checkbox" id="skon" checked><span data-t="sk_use">Использовать в игре</span></label>
+   <label class="chk"><input type="checkbox" id="skslim"><span data-t="sk_slim">Тонкие руки (Alex)</span></label>
+   <label class="chk"><input type="checkbox" id="skover" checked><span data-t="sk_over">Второй слой</span></label>
+   <label class="chk"><input type="checkbox" id="skauto" checked><span data-t="sk_auto">Автоповорот</span></label>
+   <button class="sec" id="skreset" data-t="sk_reset">Сбросить вид</button>
+   <button class="sec" id="skdel" data-t="sk_del">Убрать скин</button>
+   <small class="hint" data-t="sk_hint">Крутите модель мышью, колесо — приближение. В игре скин увидите только вы.</small>
+  </div></div></section>
+
+<section class="page" id="p-packs"><h2 data-t="n_packs">Ресурспаки</h2>
+ <div id="pkdrop"><b data-t="pk_drop">Перетащите ZIP с ресурспаком сюда</b><small data-t="pk_or">или нажмите «Добавить»</small>
+  <div class="row" style="margin:6px 0 0"><button class="sec" id="pkpick" data-t="pk_add">Добавить</button><button class="sec" id="pkopen" data-t="pk_open">Папка</button></div>
+  <input type="file" id="pkfile" accept=".zip" multiple hidden></div>
+ <div id="pkmsg" style="color:#aab4ff;font-size:13px;margin-top:8px"></div>
+ <div id="pklist"></div>
+ <small class="hint" style="display:block;margin-top:12px" data-t="pk_hint">Отметьте галочкой — пак включится при запуске игры. Скин из вкладки «Скин» всегда сверху.</small></section>
+
+<section class="page" id="p-opt"><h2 data-t="n_opt">Опции</h2>
+ <div class="card" style="margin-top:0;margin-bottom:16px"><h3 id="verT">Обновления</h3>
+  <div class="row" style="margin:0;align-items:center;gap:12px"><span><span id="verL">Версия</span> <b id="appVer">…</b></span><button id="updChk" class="btn2" style="padding:8px 14px;border-radius:8px;background:#1a1d28;color:#eceef6;border:1px solid #343b66">Проверить обновления</button><span id="updRes" style="color:var(--mu);font-size:12.5px"></span></div></div>
+ <div class="card" style="margin-top:0"><h3 data-t="h_perf">⚡ Производительность</h3>
+  <div class="row" style="margin:0 0 6px"><label class="chk"><input type="checkbox" id="pf_sodium" checked><span>Sodium</span></label>
+   <label class="chk"><input type="checkbox" id="pf_lithium" checked><span>Lithium</span></label>
+   <label class="chk"><input type="checkbox" id="pf_ferrite" checked><span>FerriteCore</span></label>
+   <label class="chk"><input type="checkbox" id="pf_ifast" checked><span>ImmediatelyFast</span></label>
+   <label class="chk"><input type="checkbox" id="pf_cull" checked><span>Entity Culling</span></label></div>
+  <small class="hint" data-t="perf_hint">Моды скачиваются с Modrinth при следующем запуске игры; сняли галочку — мод удалится. Если для версии игры мода нет, он пропускается.</small></div>
+ <div class="card"><h3 data-t="h_aim">🎯 Автонаводка</h3>
+  <div class="row" style="margin:0 0 6px"><label class="chk"><input type="checkbox" id="en" checked><span data-t="on">Включить</span></label>
+   <label class="chk"><input type="checkbox" id="sc" checked><span data-t="circle">Показывать круг</span></label>
+   <label class="chk"><input type="checkbox" id="oa"><span data-t="onlyatk">Только при зажатой атаке</span></label></div>
+  <div class="row" style="margin:0 0 4px">
+   <div class="col"><label><span data-t="radius">Радиус круга</span>: <b id="rv">12</b>°</label><input id="rad" type="range" min="1" max="45" value="12"></div>
+   <div class="col"><label><span data-t="power">Сила наводки</span>: <b id="sv">35</b>%</label><input id="sm" type="range" min="5" max="100" value="35"></div>
+   <div class="col"><label><span data-t="dist">Дистанция</span>: <b id="dv">6</b></label><input id="rg" type="range" min="2" max="10" value="6"></div></div>
+  <small class="hint" data-t="aimhint">Игрок в круге — камера сама наводится на него, бьёте вы. В игре: /aimassist toggle · /aimassist status</small></div>
+ <div class="card"><h3 data-t="h_trig">⚡ Триггербот</h3>
+  <div class="row" style="margin:0 0 4px;align-items:end"><label class="chk"><input type="checkbox" id="tb"><span data-t="on">Включить</span></label>
+   <div class="col"><label><span data-t="trig_cd">Готовность удара</span>: <b id="tcv">92</b>%</label><input id="tc" type="range" min="50" max="100" value="92"></div></div>
+  <small class="hint" data-t="trig_hint">Прицел на игроке и удар заряжен — бьёт сам. Выключен по умолчанию.</small></div>
+ <div class="card"><h3 data-t="h_hit">✨ Подсветка удара</h3>
+  <div class="row" style="margin:0 0 6px;align-items:end"><label class="chk"><input type="checkbox" id="hf" checked><span data-t="on">Включить</span></label>
+   <div style="width:74px"><label data-t="hcol">Цвет</label><input type="color" id="hc" value="#ff3d6e"></div>
+   <div class="col"><label data-t="hmode">Эффект</label><select id="hm"><option value="pulse" data-t="hpulse">Переливание цвета</option><option value="rainbow" data-t="hrain">Радуга</option></select></div></div>
+  <div class="row" style="margin:0 0 4px">
+   <div class="col"><label><span data-t="hdur">Длительность</span>: <b id="hdv">1200</b> <span data-t="ms">мс</span></label><input id="hd" type="range" min="300" max="3000" step="100" value="1200"></div>
+   <div class="col"><label><span data-t="halpha">Яркость</span>: <b id="hav">35</b>%</label><input id="ha" type="range" min="10" max="80" value="35"></div></div>
+  <small class="hint" data-t="hhint">Когда вы бьёте игрока, вокруг него на время появляется цветная переливающаяся оболочка.</small></div>
+  <div class="card"><h3 data-t="h_fx">🎨 Визуальные эффекты</h3>
+   <div class="row" style="margin:0 0 6px;align-items:end"><label class="chk"><input type="checkbox" id="fxon" checked><span data-t="on">Включить</span></label>
+    <label class="chk"><input type="checkbox" id="fxm" checked><span data-t="fxmulti">Разноцветные</span></label>
+<label class="chk"><input type="checkbox" id="fxr"><span data-t="fxrain">Радуга</span></label>
+    <div style="width:74px"><label data-t="hcol">Цвет</label><input type="color" id="fxc" value="#8f9bff"></div>
+    <div class="col"><label><span data-t="halpha">Яркость</span>: <b id="fxav">90</b>%</label><input id="fxa" type="range" min="15" max="100" value="90"></div>
+    <div class="col"><label><span data-t="fxhold">Держится после удара</span>: <b id="fxhv">15</b> <span data-t="sec">с</span></label><input id="fxh" type="range" min="1" max="60" value="15"></div></div>
+   <label data-t="fxpat">Узор на цели</label>
+   <select id="fxp" hidden><option value="radar">radar</option><option value="ripple">ripple</option><option value="lock">lock</option><option value="hex">hex</option><option value="orbit">orbit</option><option value="diamond">diamond</option><option value="scansq">scansq</option></select>
+   <div class="chips" id="fxchips"></div>
+   <label data-t="fxprev">Предпросмотр: так узор выглядит на Стиве</label>
+   <div class="fxprev"><canvas id="fxcv"></canvas><div class="fxinfo"><b id="fxname"></b><p id="fxdesc"></p></div></div>
+   <small class="hint" data-t="fxhint">Когда вы наводитесь на игрока (прицелом или кругом наводки), на нём появляется узор — он показывает, куда бить. В игре: Esc → Espada → «Узор».</small></div>
+ <div class="card"><h3 data-t="h_ui">🧭 Интерфейс</h3>
+  <div class="row" style="margin:0 0 6px"><label class="chk"><input type="checkbox" id="ah" checked><span data-t="armorhud">Прочность брони в % у хотбара</span></label>
+   <label class="chk"><input type="checkbox" id="cc" checked><span data-t="cchat">Компактный чат</span></label></div>
+  <div class="row" style="margin:0 0 4px">
+   <div class="col"><label><span data-t="cw">Ширина чата</span>: <b id="cwv">55</b>%</label><input id="cw" type="range" min="20" max="100" value="55"></div>
+   <div class="col"><label><span data-t="ch">Высота чата</span>: <b id="chv">45</b>%</label><input id="ch" type="range" min="20" max="100" value="45"></div>
+   <div class="col"><label><span data-t="cs">Размер текста</span>: <b id="csv">85</b>%</label><input id="cs" type="range" min="50" max="100" value="85"></div></div>
+  <small class="hint" data-t="uihint">Справа от хотбара показывается состояние надетой брони. Чат применяется при запуске игры и при выходе из меню Espada → «Интерфейс».</small></div>
+ <div class="card"><h3 data-t="h_tot">🛡 Автототем</h3>
+  <div class="row" style="margin:0"><label class="chk"><input type="checkbox" id="at" checked><span data-t="on">Включить</span></label>
+   <div class="col"><label data-t="mode">Режим</label><select id="atm"><option value="always">Всегда в левой руке</option><option value="lowhp">Только при низком HP</option></select></div>
+   <div style="width:90px"><label>HP ≤</label><input id="athp" type="number" min="1" max="40" value="10"></div>
+   <div style="width:110px"><label data-t="delay">Задержка, тик</label><input id="atd" type="number" min="1" max="40" value="3"></div></div></div>
+ <div class="card"><h3 data-t="h_inv">🎒 Менеджер инвентаря</h3>
+  <div class="row" style="margin:0 0 8px"><label class="chk"><input type="checkbox" id="aa" checked><span data-t="armor">Авто-броня</span></label>
+   <label class="chk"><input type="checkbox" id="aw" checked><span data-t="weapon">Лучшее оружие</span></label>
+   <div style="width:100px"><label data-t="wslot">Слот оружия</label><input id="ws" type="number" min="1" max="9" value="1"></div>
+   <div style="width:110px"><label data-t="delay">Задержка, тик</label><input id="idl" type="number" min="1" max="40" value="5"></div></div>
+  <label data-t="layout">Раскладка хотбара (предмет=слот 1–9, по строке)</label>
+  <textarea id="lay" placeholder="ender_pearl=3&#10;water_bucket=4"></textarea></div>
+ <div class="row" style="margin-top:16px;align-items:center">
+  <button class="sec" id="apply" data-t="apply">Применить (можно во время игры)</button>
+  <button class="sec" id="resetopt" data-t="reset_opt">Сбросить</button><small id="saved" class="hint" style="margin:0"></small>
+  <label class="chk" style="margin:0 0 0 auto"><input type="checkbox" id="anim" checked><span data-t="anim">Анимация фона</span></label>
+  <button class="sec" id="lnk" data-t="shortcut">Ярлык на рабочий стол</button></div></section>
+
+<section class="page help" id="p-help"><h2 data-t="n_help">Помощь</h2>
+ <div class="card" style="margin-top:0"><p data-t="h1">Введите ник в «Профиле», нажмите «Играть» — при первом запуске скачаются Java, Minecraft и Fabric.</p>
+  <p><code>/aimassist toggle</code> <code>/aimassist status</code></p>
+  <p data-t="h2">Настройки можно менять во время игры: «Опции» → «Применить».</p>
+  <p data-t="h3">В игре: кнопка «Espada» в меню паузы (Esc) или команда /aimassist menu — все настройки прямо в игре.</p>
+  <p style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><span data-t="dev">Разработчик</span>: <b style="color:var(--hi)">Espada_Usdt</b></p></div></section>
+</div>
+
+<div id="modal"><div class="box"><div style="font-size:38px">🎯</div><h2 data-t="m_t">Добавить ярлык на рабочий стол?</h2>
+<p data-t="m_p">Так лаунчер всегда будет под рукой.</p>
+<div class="btns"><button class="ok" id="mYes" data-t="m_y">Добавить</button><button class="sec" id="mNo" data-t="m_n">Не сейчас</button></div></div></div>
+
+<button id="cpbtn"><svg viewBox="0 0 24 24"><path d="M8 3h8l3 17-7-2-7 2z"/><path d="M8 3c1 2 7 2 8 0"/></svg><span data-t="cp_btn">Плащ</span></button>
+<div id="cpdrawer">
+ <div class="cphead"><b data-t="cp_title">Плащи</b>
+  <div class="seg"><button class="sec on" id="cptn" data-t="cp_norm">Обычные (40)</button><button class="sec" id="cpta" data-t="cp_anim">Анимированные (25)</button><button class="sec" id="cptu" data-t="cp_mine">Мои</button></div>
+  <button class="sec" id="cpup"><span data-t="cp_up">⬆ Загрузить</span></button><input type="file" id="cpfile" accept="image/png" hidden>
+  <span id="cpname"></span><button class="sec" id="cpclose">&#10005;</button></div>
+ <div id="cpgrid"></div>
+ <small class="hint" id="cphint" data-t="cp_hint">Плащи пока видны только в предпросмотре лаунчера, в игре не отображаются.</small>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const log=m=>{const l=$('log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight};
+
+/* ---------- языки ---------- */
+const T={
+ru:{h_ui:'🧭 Интерфейс',armorhud:'Прочность брони в % у хотбара',cchat:'Компактный чат',cw:'Ширина чата',ch:'Высота чата',cs:'Размер текста',uihint:'Справа от хотбара показывается состояние надетой брони. Чат применяется при запуске игры и при выходе из меню Espada → «Интерфейс».',h_fx:'🎨 Визуальные эффекты',fxpat:'Узор на цели',fxmulti:'Разноцветные',fxrain:'Радуга',fxprev:'Предпросмотр: так узор выглядит на Стиве',fxhold:'Держится после удара',sec:'с',fxhint:'Когда вы бьёте игрока, перед ним появляется эмблема. Каждый удар продлевает её, через заданное время после последнего удара она плавно гаснет. В игре: Esc → Espada → «Узор».',p_radar:'Радар',p_ripple:'Волны',p_lock:'Захват',p_hex:'Гексагон',p_orbit:'Орбита',p_diamond:'Ромб',p_scansq:'Скан-квадрат',pd_radar:'Круг-радар: луч со шлейфом вращается, метки вспыхивают при проходе луча.',pd_ripple:'Круг с волнами: от центра расходятся затухающие кольца, по краю бегут дуги.',pd_lock:'Квадрат-захват: уголки слетаются и защёлкиваются со вспышкой, внутри крутится ромб.',pd_hex:'Гексагон: по граням бежит подсветка, внутри вращаются шестиугольник и треугольник.',pd_orbit:'Орбита: три кольца и три спутника с хвостами на разных скоростях.',pd_diamond:'Ромб: расширяющиеся ромбы, пульсирующие вершины и вращающийся квадрат в центре.',pd_scansq:'Скан-квадрат: линия ходит вверх-вниз, точки решётки вспыхивают под ней.',h_perf:'⚡ Производительность',perf_hint:'Моды скачиваются с Modrinth при следующем запуске игры; сняли галочку — мод удалится. Если для версии игры мода нет, он пропускается.',reset_opt:'Сбросить',saved:'✓ сохранено',ram_hint:'Рекомендуется 4–6 GB, у вас всего {n} GB',h3:'В игре: кнопка «Espada» в меню паузы (Esc) или команда /aimassist menu — все настройки прямо в игре.',n_skin:'Скин',sk_drop:'Перетащите PNG-скин сюда',sk_or:'или нажмите «Выбрать файл» · 64×64 или 64×32',sk_pick:'Выбрать файл',sk_use:'Использовать в игре',sk_slim:'Тонкие руки (Alex)',sk_over:'Второй слой',sk_auto:'Автоповорот',sk_reset:'Сбросить вид',sk_del:'Убрать скин',sk_hint:'Крутите модель мышью, колесо — приближение. В игре скин увидите только вы.',sk_bad:'Нужен PNG 64×64 или 64×32',h_trig:'⚡ Триггербот',trig_cd:'Готовность удара',trig_hint:'Прицел на игроке и удар заряжен — бьёт сам. Выключен по умолчанию.',h_hit:'✨ Подсветка удара',hcol:'Цвет',hmode:'Эффект',hpulse:'Переливание цвета',hrain:'Радуга',hdur:'Длительность',halpha:'Яркость',ms:'мс',hhint:'Когда вы бьёте игрока, вокруг него на время появляется цветная переливающаяся оболочка.',n_play:'Играть',n_news:'Новости',n_prof:'Профиль',n_opt:'Опции',n_help:'Помощь',welcome:'С ВОЗВРАЩЕНИЕМ',sub:'Выберите сборку и нажмите «Играть» — файлы скачиваются автоматически.',avail:'Доступно',new:'НОВОЕ',allnews:'Все новости →',nw1:'Автонаводка в круге',nw2:'Автототем и менеджер инвентаря',nw3:'Java 21 скачивается автоматически',build:'СБОРКА',mem:'ПАМЯТЬ',play:'Играть',nick:'Ник',ver:'Версия',ram:'ОЗУ',h_aim:'🎯 Автонаводка',on:'Включить',circle:'Показывать круг',onlyatk:'Только при зажатой атаке',radius:'Радиус круга',power:'Сила наводки',dist:'Дистанция',aimhint:'Игрок в круге — камера сама наводится на него, бьёте вы. В игре: /aimassist toggle · /aimassist status',h_tot:'🛡 Автототем',mode:'Режим',delay:'Задержка, тик',h_inv:'🎒 Менеджер инвентаря',armor:'Авто-броня',weapon:'Лучшее оружие',wslot:'Слот оружия',layout:'Раскладка хотбара (предмет=слот 1–9, по строке)',apply:'Применить (можно во время игры)',anim:'Анимация фона',shortcut:'Ярлык на рабочий стол',h1:'Введите ник в «Профиле», нажмите «Играть» — при первом запуске скачаются Java, Minecraft и Fabric.',h2:'Настройки можно менять во время игры: «Опции» → «Применить».',dev:'Разработчик',m_t:'Добавить ярлык на рабочий стол?',m_p:'Так лаунчер всегда будет под рукой.',m_y:'Добавить',m_n:'Не сейчас',starting:'Запуск…',running:'Игра запущена'},
+en:{h_ui:'🧭 Interface',armorhud:'Armor durability % by the hotbar',cchat:'Compact chat',cw:'Chat width',ch:'Chat height',cs:'Text size',uihint:'Worn armor condition is shown right of the hotbar. Chat is applied at game start and when leaving Espada → “Interface”.',h_fx:'🎨 Visual effects',fxpat:'Target pattern',fxmulti:'Multicolor',fxrain:'Rainbow',fxprev:'Preview: how the pattern looks on Steve',fxhold:'Stays after a hit',sec:'s',fxhint:'When you hit a player, an emblem appears in front of them. Each hit extends it; it fades out the set time after the last hit. In game: Esc → Espada → “Pattern”.',p_radar:'Radar',p_ripple:'Ripple',p_lock:'Lock-on',p_hex:'Hexagon',p_orbit:'Orbit',p_diamond:'Diamond',p_scansq:'Scan square',pd_radar:'Radar circle: a sweeping beam with a trail, blips flash as it passes.',pd_ripple:'Ripple circle: fading rings spread from the center, arcs run along the edge.',pd_lock:'Lock-on square: corners fly in and snap shut with a flash, a diamond spins inside.',pd_hex:'Hexagon: a highlight runs along the edges, a hexagon and triangle spin inside.',pd_orbit:'Orbit: three rings and three satellites with trails at different speeds.',pd_diamond:'Diamond: expanding rhombi, pulsing vertices and a spinning square in the middle.',pd_scansq:'Scan square: a line sweeps up and down, grid dots flash beneath it.',h_perf:'⚡ Performance',perf_hint:'Mods are downloaded from Modrinth on the next game launch; untick one and it is removed. If a mod has no build for the game version, it is skipped.',reset_opt:'Reset',saved:'✓ saved',ram_hint:'4–6 GB recommended, your PC has {n} GB',h3:'In game: the “Espada” button in the pause menu (Esc) or the /aimassist menu command — all settings right in game.',n_skin:'Skin',sk_drop:'Drop a PNG skin here',sk_or:'or press “Choose file” · 64×64 or 64×32',sk_pick:'Choose file',sk_use:'Use in game',sk_slim:'Slim arms (Alex)',sk_over:'Second layer',sk_auto:'Auto-rotate',sk_reset:'Reset view',sk_del:'Remove skin',sk_hint:'Drag to rotate, wheel to zoom. In game only you will see the skin.',sk_bad:'PNG 64×64 or 64×32 required',h_trig:'⚡ Triggerbot',trig_cd:'Attack charge',trig_hint:'Crosshair on a player and attack charged — hits automatically. Off by default.',h_hit:'✨ Hit highlight',hcol:'Color',hmode:'Effect',hpulse:'Color shimmer',hrain:'Rainbow',hdur:'Duration',halpha:'Brightness',ms:'ms',hhint:'When you hit a player, a shimmering colored shell appears around them for a moment.',n_play:'Play',n_news:'News',n_prof:'Profile',n_opt:'Options',n_help:'Help',welcome:'WELCOME BACK',sub:'Choose a build and press Play — files download automatically.',avail:'Available',new:'NEW',allnews:'All news →',nw1:'Circle aim assist',nw2:'Auto totem and inventory manager',nw3:'Java 21 downloads automatically',build:'BUILD',mem:'MEMORY',play:'Play',nick:'Nickname',ver:'Version',ram:'RAM',h_aim:'🎯 Aim assist',on:'Enable',circle:'Show circle',onlyatk:'Only while attack is held',radius:'Circle radius',power:'Aim strength',dist:'Distance',aimhint:'A player inside the circle gets aimed at automatically, you do the hitting. In game: /aimassist toggle · /aimassist status',h_tot:'🛡 Auto totem',mode:'Mode',delay:'Delay, ticks',h_inv:'🎒 Inventory manager',armor:'Auto armor',weapon:'Best weapon',wslot:'Weapon slot',layout:'Hotbar layout (item=slot 1–9, one per line)',apply:'Apply (works in game)',anim:'Background animation',shortcut:'Desktop shortcut',h1:'Enter a nickname in Profile and press Play — Java, Minecraft and Fabric are downloaded on first launch.',h2:'You can change settings in game: Options → Apply.',dev:'Developer',m_t:'Add a desktop shortcut?',m_p:'The launcher will always be at hand.',m_y:'Add',m_n:'Not now',starting:'Starting…',running:'Game running'},
+uk:{h_ui:'🧭 Інтерфейс',armorhud:'Міцність броні у % біля хотбара',cchat:'Компактний чат',cw:'Ширина чату',ch:'Висота чату',cs:'Розмір тексту',uihint:'Праворуч від хотбара показується стан броні. Чат застосовується під час запуску гри та при виході з меню Espada → «Інтерфейс».',h_fx:'🎨 Візуальні ефекти',fxpat:'Візерунок на цілі',fxmulti:'Різнокольорові',fxrain:'Веселка',fxprev:'Попередній перегляд: так візерунок виглядає на Стіві',fxhold:'Тримається після удару',sec:'с',fxhint:'Коли ви б’єте гравця, перед ним з’являється емблема. Кожен удар продовжує її, через заданий час після останнього удару вона плавно згасає. У грі: Esc → Espada → «Візерунок».',p_radar:'Радар',p_ripple:'Хвилі',p_lock:'Захоплення',p_hex:'Гексагон',p_orbit:'Орбіта',p_diamond:'Ромб',p_scansq:'Скан-квадрат',pd_radar:'Коло-радар: промінь зі шлейфом обертається, мітки спалахують при проході променя.',pd_ripple:'Коло з хвилями: від центру розходяться кільця, що згасають, по краю біжать дуги.',pd_lock:'Квадрат-захоплення: куточки злітаються й защіпаються зі спалахом, всередині крутиться ромб.',pd_hex:'Гексагон: по гранях біжить підсвітка, всередині обертаються шестикутник і трикутник.',pd_orbit:'Орбіта: три кільця й три супутники з хвостами на різних швидкостях.',pd_diamond:'Ромб: ромби, що розширюються, пульсуючі вершини й квадрат, що обертається в центрі.',pd_scansq:'Скан-квадрат: лінія ходить угору-вниз, точки сітки спалахують під нею.',h_perf:'⚡ Продуктивність',perf_hint:'Моди завантажуються з Modrinth під час наступного запуску гри; зніміть галочку — мод буде видалено. Якщо для версії гри моду немає, його пропускають.',reset_opt:'Скинути',saved:'✓ збережено',ram_hint:'Рекомендовано 4–6 GB, у вас усього {n} GB',h3:'У грі: кнопка «Espada» в меню паузи (Esc) або команда /aimassist menu — усі налаштування прямо в грі.',n_skin:'Скін',sk_drop:'Перетягніть PNG-скін сюди',sk_or:'або натисніть «Обрати файл» · 64×64 або 64×32',sk_pick:'Обрати файл',sk_use:'Використовувати в грі',sk_slim:'Тонкі руки (Alex)',sk_over:'Другий шар',sk_auto:'Автообертання',sk_reset:'Скинути вигляд',sk_del:'Прибрати скін',sk_hint:'Крутіть модель мишею, колесо — наближення. У грі скін побачите лише ви.',sk_bad:'Потрібен PNG 64×64 або 64×32',h_trig:'⚡ Тригербот',trig_cd:'Готовність удару',trig_hint:'Приціл на гравці й удар заряджений — б\'є сам. Вимкнено за замовчуванням.',h_hit:'✨ Підсвітка удару',hcol:'Колір',hmode:'Ефект',hpulse:'Переливання кольору',hrain:'Веселка',hdur:'Тривалість',halpha:'Яскравість',ms:'мс',hhint:'Коли ви б\'єте гравця, навколо нього на мить з\'являється кольорова оболонка, що переливається.',n_play:'Грати',n_news:'Новини',n_prof:'Профіль',n_opt:'Опції',n_help:'Допомога',welcome:'З ПОВЕРНЕННЯМ',sub:'Оберіть збірку та натисніть «Грати» — файли завантажуються автоматично.',avail:'Доступно',new:'НОВЕ',allnews:'Усі новини →',nw1:'Автонаведення в колі',nw2:'Автототем і менеджер інвентарю',nw3:'Java 21 завантажується автоматично',build:'ЗБІРКА',mem:'ПАМ\'ЯТЬ',play:'Грати',nick:'Нік',ver:'Версія',ram:'ОЗП',h_aim:'🎯 Автонаведення',on:'Увімкнути',circle:'Показувати коло',onlyatk:'Тільки при затиснутій атаці',radius:'Радіус кола',power:'Сила наведення',dist:'Дистанція',aimhint:'Гравець у колі — камера сама наводиться на нього, б\'єте ви. У грі: /aimassist toggle · /aimassist status',h_tot:'🛡 Автототем',mode:'Режим',delay:'Затримка, тік',h_inv:'🎒 Менеджер інвентарю',armor:'Авто-броня',weapon:'Найкраща зброя',wslot:'Слот зброї',layout:'Розкладка хотбару (предмет=слот 1–9, по рядку)',apply:'Застосувати (можна під час гри)',anim:'Анімація фону',shortcut:'Ярлик на робочий стіл',h1:'Введіть нік у «Профілі», натисніть «Грати» — під час першого запуску завантажаться Java, Minecraft і Fabric.',h2:'Налаштування можна змінювати під час гри: «Опції» → «Застосувати».',dev:'Розробник',m_t:'Додати ярлик на робочий стіл?',m_p:'Так лаунчер завжди буде під рукою.',m_y:'Додати',m_n:'Не зараз',starting:'Запуск…',running:'Гра запущена'}};
+let L='ru';
+Object.assign(T.ru,{n_packs:'Ресурспаки',pk_drop:'Перетащите ZIP с ресурспаком сюда',pk_or:'или нажмите «Добавить»',pk_add:'Добавить',pk_open:'Папка',pk_empty:'Пока нет ни одного ресурспака.',pk_bad:'Это не ZIP-архив',pk_hint:'Отметьте галочкой — пак включится при запуске игры. Скин из вкладки «Скин» всегда сверху.'});
+Object.assign(T.en,{n_packs:'Resource packs',pk_drop:'Drop a resource pack ZIP here',pk_or:'or press “Add”',pk_add:'Add',pk_open:'Folder',pk_empty:'No resource packs yet.',pk_bad:'Not a ZIP archive',pk_hint:'Tick a pack to enable it on game launch. The skin from the Skin tab is always on top.'});
+Object.assign(T.uk,{n_packs:'Ресурспаки',pk_drop:'Перетягніть ZIP з ресурспаком сюди',pk_or:'або натисніть «Додати»',pk_add:'Додати',pk_open:'Папка',pk_empty:'Ресурспаків ще немає.',pk_bad:'Це не ZIP-архів',pk_hint:'Позначте галочкою — пак увімкнеться під час запуску гри. Скін із вкладки «Скін» завжди зверху.'});
+Object.assign(T.ru,{cp_hat:'шляпа',cp_mine:'Мои',cp_up:'⬆ Загрузить',cp_bad:'Нужен PNG плаща: 64×32 (или 22×17)',cp_btn:'Плащ',cp_title:'Плащи',cp_norm:'Обычные (40)',cp_anim:'Анимированные (25)',cp_none:'Без плаща',cp_w:'крылья',cp_h:'нимб',cp_hint:'Плащи пока видны только в предпросмотре лаунчера, в игре не отображаются.'});
+Object.assign(T.en,{cp_hat:'hat',cp_mine:'Mine',cp_up:'⬆ Upload',cp_bad:'Cape PNG required: 64×32 (or 22×17)',cp_btn:'Cape',cp_title:'Capes',cp_norm:'Regular (40)',cp_anim:'Animated (25)',cp_none:'No cape',cp_w:'wings',cp_h:'halo',cp_hint:'Capes are preview-only for now: they are not shown in game yet.'});
+Object.assign(T.uk,{cp_hat:'капелюх',cp_mine:'Мої',cp_up:'⬆ Завантажити',cp_bad:'Потрібен PNG плаща: 64×32 (або 22×17)',cp_btn:'Плащ',cp_title:'Плащі',cp_norm:'Звичайні (40)',cp_anim:'Анімовані (25)',cp_none:'Без плаща',cp_w:'крила',cp_h:'німб',cp_hint:'Плащі поки видно лише в попередньому перегляді лаунчера, у грі їх немає.'});
+function setLang(l){L=l;document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>{const v=T[l][e.dataset.t];if(v!=null)e.textContent=v});
+ document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));if(window.api)api.save({lang:l})}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+
+/* ---------- вкладки ---------- */
+let pgTimer=0;
+function moveHl(){const b=document.querySelector('.nv.on'),h=$('navhl');if(!b)return;h.style.height=b.offsetHeight+'px';h.style.transform='translateY('+b.offsetTop+'px)'}
+function go(p){const nw=$('p-'+p),old=document.querySelector('.page.on');
+ document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.p===p));moveHl();
+ if(old!==nw){
+  // быстрый второй клик: сразу заканчиваем предыдущую смену
+  if(pgTimer){clearTimeout(pgTimer);pgTimer=0;document.querySelectorAll('.page').forEach(e=>e.classList.remove('leave','on'))}
+  const swap=()=>{pgTimer=0;document.querySelectorAll('.page').forEach(e=>e.classList.remove('leave','on'));nw.classList.add('on')};
+  if(old&&!reduced){old.classList.add('leave');pgTimer=setTimeout(swap,130)}else swap();
+ }
+ skRun(p==='skin');if(p!=='skin')cpOpen(false);$('cpbtn').classList.toggle('show',p==='skin');if(p==='packs')packsRender()}
+addEventListener('resize',moveHl);
+requestAnimationFrame(()=>{moveHl();requestAnimationFrame(()=>$('navhl').classList.add('rdy'))});
+document.querySelectorAll('.nv[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('wmin').onclick=()=>api.win('min');$('wcls').onclick=()=>api.win('close');
+
+/* ---------- фон: цветные пятна (CSS), пауза при скрытии/без фокуса/в игре ---------- */
+let focused=document.hasFocus(),gameRun=false;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const can=()=>$('anim').checked&&!document.hidden&&focused&&!gameRun&&!reduced;
+function sync(){document.documentElement.classList.toggle('idle',!can())}
+document.addEventListener('visibilitychange',sync);addEventListener('blur',()=>{focused=false;sync()});addEventListener('focus',()=>{focused=true;sync()});
+$('anim').onchange=()=>{sync();api.save(cur())};
+
+/* ---------- настройки ---------- */
+const cfg=()=>{const layout={};$('lay').value.split('\n').forEach(l=>{const [k,v]=l.split('=').map(x=>x.trim());if(k&&+v>=1&&+v<=9)layout[k]=+v});
+ return{enabled:$('en').checked,showCircle:$('sc').checked,onlyOnAttack:$('oa').checked,radius:+$('rad').value,smooth:+$('sm').value/100,range:+$('rg').value,
+ trigger:$('tb').checked,triggerCooldown:+$('tc').value/100,
+ targetFx:$('fxon').checked,fxPattern:$('fxp').value,fxColor:$('fxc').value,fxAlpha:+$('fxa').value/100,fxRainbow:$('fxr').checked,fxMulti:$('fxm').checked,fxHold:+$('fxh').value,
+  hitFx:$('hf').checked,hitColor:$('hc').value,hitMode:$('hm').value,hitDuration:+$('hd').value,hitAlpha:+$('ha').value/100,
+ autoTotem:$('at').checked,totemMode:$('atm').value,totemHp:+$('athp').value,totemDelay:+$('atd').value,
+ armorHud:$('ah').checked,compactChat:$('cc').checked,chatWidth:+$('cw').value,chatHeight:+$('ch').value,chatScale:+$('cs').value,
+ autoArmor:$('aa').checked,autoWeapon:$('aw').checked,weaponSlot:+$('ws').value,invDelay:+$('idl').value,layout}};
+var capeSel='';const cur=()=>({nick:$('nick').value.trim(),version:$('ver').value,ram:+$('ram').value,lang:L,ui:{en:$('en').checked,sc:$('sc').checked,oa:$('oa').checked,rad:$('rad').value,sm:$('sm').value,rg:$('rg').value,tb:$('tb').checked,tc:$('tc').value,fxon:$('fxon').checked,fxr:$('fxr').checked,fxm:$('fxm').checked,fxh:$('fxh').value,fxc:$('fxc').value,fxa:$('fxa').value,fxp:$('fxp').value,hf:$('hf').checked,hc:$('hc').value,hm:$('hm').value,hd:$('hd').value,ha:$('ha').value,skon:$('skon').checked,skslim:$('skslim').checked,skover:$('skover').checked,skauto:$('skauto').checked,at:$('at').checked,atm:$('atm').value,athp:$('athp').value,atd:$('atd').value,ah:$('ah').checked,cc:$('cc').checked,cw:$('cw').value,ch:$('ch').value,cs:$('cs').value,aa:$('aa').checked,aw:$('aw').checked,ws:$('ws').value,idl:$('idl').value,lay:$('lay').value,anim:$('anim').checked,pf_sodium:$('pf_sodium').checked,pf_lithium:$('pf_lithium').checked,pf_ferrite:$('pf_ferrite').checked,pf_ifast:$('pf_ifast').checked,pf_cull:$('pf_cull').checked,capeId:capeSel}});
+const sliders=()=>{[['rad','rv'],['sm','sv'],['rg','dv'],['tc','tcv'],['hd','hdv'],['ha','hav'],['fxa','fxav'],['fxh','fxhv'],['cw','cwv'],['ch','chv'],['cs','csv']].forEach(([i,o])=>$(o).textContent=$(i).value)};
+function head(){const n=$('nick').value.trim()||'Player';$('hnick').textContent=n;$('ava').textContent=n[0].toUpperCase();
+ $('bver').textContent=$('dver').textContent=$('ver').value;$('dram').textContent=$('ram').value+' GB';$('ramv').textContent=$('ram').value}
+(async()=>{
+ const {versions,settings,platform,totalGb}=await api.init();
+ // ползунок ОЗУ ограничен реальной памятью ПК (не больше 3/4), чтобы игра не уронила систему
+ const maxRam=Math.max(2,Math.min(32,Math.floor((totalGb||16)*0.75)));$('ram').max=maxRam;
+ if(totalGb)$('ram').title=T[L].ram_hint.replace('{n}',totalGb);
+ settings.ram=Math.min(Math.max(settings.ram||4,2),maxRam);
+ // значения по умолчанию — для кнопки «Сбросить»
+ const OPT_IDS=[...document.querySelectorAll('#p-opt input,#p-opt select,#p-opt textarea')].map(e=>e.id).filter(i=>i&&i!=='anim');
+ const DEF={};OPT_IDS.forEach(i=>{const e=$(i);DEF[i]=e.type==='checkbox'?e.checked:e.value});
+ versions.forEach(v=>$('ver').add(new Option(v,v)));
+ $('nick').value=settings.nick||'';$('ver').value=settings.version;$('ram').value=settings.ram;
+ const u=settings.ui||{};for(const k in u){const e=$(k);if(e){if(e.type==='checkbox')e.checked=u[k];else e.value=u[k]}}
+ capeSel=u.capeId||'';sliders();head();setLang(settings.lang||'ru');sync();
+ const sk=await api.skinGet();if(sk)skFromURL(sk,false);await customLoad();capesInit();
+ // автосохранение любой опции (без кнопки «Применить»; в игру настройки уходят по «Применить»)
+ let st;const saved=()=>{api.save(cur());const e=$('saved');e.textContent=T[L].saved;clearTimeout(st);st=setTimeout(()=>e.textContent='',1800)};
+ $('p-opt').addEventListener('change',saved);
+ $('p-opt').addEventListener('input',e=>{if(e.target.type==='range'||e.target.type==='text'||e.target.type==='number'||e.target.tagName==='TEXTAREA'){clearTimeout(window._sv);window._sv=setTimeout(saved,500)}});
+ $('resetopt').onclick=()=>{OPT_IDS.forEach(i=>{const e=$(i);if(e.type==='checkbox')e.checked=DEF[i];else e.value=DEF[i]});sliders();saved()};
+ if(!settings.shortcutAsked&&(platform==='win32'||platform==='linux'))setTimeout(()=>$('modal').classList.add('show'),700);
+})();
+async function shortcut(add){$('modal').classList.remove('show');const ok=await api.shortcut(add);if(add)log(ok?'🎯 OK: shortcut':'Shortcut: error')}
+$('mYes').onclick=()=>shortcut(true);$('mNo').onclick=()=>shortcut(false);$('lnk').onclick=()=>shortcut(true);
+[['rad','rv'],['sm','sv'],['rg','dv'],['tc','tcv'],['hd','hdv'],['ha','hav'],['cw','cwv'],['ch','chv'],['cs','csv']].forEach(([i,o])=>{$(i).oninput=()=>$(o).textContent=$(i).value});
+$('ram').oninput=head;$('nick').oninput=head;$('ver').onchange=head;
+$('apply').onclick=async()=>{api.save(cur());await api.botcfg({version:$('ver').value,cfg:cfg()});log('⚙ OK')};
+$('play').onclick=async()=>{
+ go('home');$('play').disabled=true;$('playTxt').textContent=T[L].starting;api.save(cur());
+ const r=await api.play({...cur(),cfg:cfg(),skinOn:$('skon').checked});
+ if(!r.ok){$('play').disabled=false;$('playTxt').textContent=T[L].play}
+ else{$('playTxt').textContent=T[L].running;gameRun=true;sync()}
+};
+
+/* ---------- скин: загрузка и 3D-просмотр ---------- */
+const SK={img:null,rx:-12,ry:-28,zoom:1,k:1,drag:null,s:10};
+const skMsg=t=>{$('skmsg').textContent=t||''};
+function skMirror(x,c,sx,sy,w,h,dx,dy){const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,sx,sy,w,h,0,0,w,h);x.save();x.translate(dx+w,dy);x.scale(-1,1);x.drawImage(t,0,0);x.restore()}
+function skNormalize(im){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0);
+ if(im.height===32){skMirror(x,c,0,16,16,16,16,48);skMirror(x,c,40,16,16,16,32,48)}return c}
+function faceURL(c,x,y,w,h){const S=12,t=document.createElement('canvas');t.width=w*S;t.height=h*S;const g=t.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,x,y,w,h,0,0,w*S,h*S);return t.toDataURL()}
+function skBox(c,u,v,w,h,d,g){const s=SK.s,el=document.createElement('div');el.className='bx';
+ const W=(w+2*g)*s,H=(h+2*g)*s,D=(d+2*g)*s;
+ const F=(r,fw,fh,tf)=>{const f=document.createElement('div');f.className='fc';f.style.cssText=`width:${fw}px;height:${fh}px;margin-left:${-fw/2}px;margin-top:${-fh/2}px;background-image:url(${faceURL(c,...r)});transform:${tf}`;el.appendChild(f)};
+ F([u+d,v+d,w,h],W,H,`translateZ(${D/2}px)`);
+ F([u+2*d+w,v+d,w,h],W,H,`rotateY(180deg) translateZ(${D/2}px)`);
+ F([u,v+d,d,h],D,H,`rotateY(-90deg) translateZ(${W/2}px)`);
+ F([u+d+w,v+d,d,h],D,H,`rotateY(90deg) translateZ(${W/2}px)`);
+ F([u+d,v,w,d],W,D,`rotateX(90deg) translateZ(${H/2}px)`);
+ F([u+d+w,v,w,d],W,D,`rotateX(-90deg) translateZ(${H/2}px)`);
+ return el}
+function skBuild(){const st=$('sk3d');st.innerHTML='';SK.fx=null;const c=SK.img||(capeSel?defSkin():null);if(!c)return;const s=SK.s,aw=$('skslim').checked?3:4;
+ const parts=[[0,0,8,8,8,0,4,32,0,.5],[16,16,8,12,4,0,14,16,32,.25],[40,16,aw,12,4,-(4+aw/2),14,40,32,.25],[32,48,aw,12,4,4+aw/2,14,48,48,.25],[0,16,4,12,4,-2,26,0,32,.25],[16,48,4,12,4,2,26,0,48,.25]];
+ for(const [u,v,w,h,d,cx,cy,ou,ov,gr] of parts){const g=document.createElement('div');g.className='pt';g.style.transform=`translate3d(${cx*s}px,${(cy-16)*s}px,0)`;
+  g.appendChild(skBox(c,u,v,w,h,d,0));if($('skover').checked)g.appendChild(skBox(c,ou,ov,w,h,d,gr));st.appendChild(g)}
+ capeBuild(st);skApply()}
+function skApply(){$('sk3d').style.transform=`scale(${SK.zoom*SK.k}) rotateX(${SK.rx}deg) rotateY(${SK.ry}deg)`}
+let skRaf=0;
+function skLoop(){const t=performance.now()/1000;if($('skauto').checked&&!SK.drag)SK.ry+=.6;capeTick(t);thumbTick(t);skApply();skRaf=requestAnimationFrame(skLoop)}
+function skRun(on){const ok=on&&(SK.img||capeSel);if(ok&&!skRaf)skRaf=requestAnimationFrame(skLoop);else if(!ok&&skRaf){cancelAnimationFrame(skRaf);skRaf=0}}
+function skFromURL(url,save){const im=new Image();im.onload=()=>{
+  if(im.width!==64||(im.height!==64&&im.height!==32)){skMsg(T[L].sk_bad);return}
+  skMsg('');SK.img=skNormalize(im);$('skdrop').style.display='none';skBuild();
+  if(save)api.skinSave(SK.img.toDataURL('image/png').split(',')[1]);
+  skRun(document.getElementById('p-skin').classList.contains('on'))};
+ im.onerror=()=>skMsg(T[L].sk_bad);im.src=url}
+function skFile(f){if(!f)return;if(f.type!=='image/png'){skMsg(T[L].sk_bad);return}const r=new FileReader();r.onload=()=>skFromURL(r.result,true);r.readAsDataURL(f)}
+const skv=$('skview');
+$('skpick').onclick=()=>$('skfile').click();$('skfile').onchange=e=>{skFile(e.target.files[0]);e.target.value=''};
+['dragenter','dragover'].forEach(n=>skv.addEventListener(n,e=>{e.preventDefault();skv.classList.add('drag')}));
+['dragleave','drop'].forEach(n=>skv.addEventListener(n,e=>{e.preventDefault();skv.classList.remove('drag')}));
+skv.addEventListener('drop',e=>skFile(e.dataTransfer.files[0]));
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
+skv.addEventListener('mousedown',e=>{SK.drag={x:e.clientX,y:e.clientY}});
+addEventListener('mousemove',e=>{if(!SK.drag)return;SK.ry+=(e.clientX-SK.drag.x)*.6;SK.rx=Math.max(-80,Math.min(80,SK.rx-(e.clientY-SK.drag.y)*.5));SK.drag={x:e.clientX,y:e.clientY};skApply()});
+addEventListener('mouseup',()=>{SK.drag=null});
+skv.addEventListener('wheel',e=>{e.preventDefault();SK.zoom=Math.max(.6,Math.min(2.4,SK.zoom*(e.deltaY<0?1.08:.92)));skApply()},{passive:false});
+$('skslim').onchange=$('skover').onchange=()=>{skBuild();api.save(cur())};
+$('skon').onchange=$('skauto').onchange=()=>api.save(cur());
+$('skreset').onclick=()=>{SK.rx=-12;SK.ry=-28;SK.zoom=1;skApply()};
+$('skdel').onclick=()=>{SK.img=null;skBuild();$('skdrop').style.display=capeSel?'none':'flex';skRun(document.getElementById('p-skin').classList.contains('on'));api.skinClear()};
+
+/* ---------- плащи ---------- */
+const h2c=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mx=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const hsl=(h,s,l)=>{h=(((h%360)+360)%360)/360;const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return (l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255};return[f(0),f(8),f(4)]};
+const hash=(x,y,s=0)=>{const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n)};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ramp=(v,st)=>{v=clamp(v);for(let i=1;i<st.length;i++)if(v<=st[i][0]){const[p0,c0]=st[i-1],[p1,c1]=st[i];return mx(c0,c1,(v-p0)/((p1-p0)||1))}return st[st.length-1][1]};
+const FIRE=[[0,[20,0,0]],[.35,[190,20,0]],[.65,[255,130,0]],[1,[255,235,120]]];
+const LAVA=[[0,[40,0,0]],[.4,[160,15,0]],[.75,[255,110,0]],[1,[255,220,60]]];
+const fireFn=(x,y,t)=>ramp((y/15)*.95+(hash(x,Math.floor(y+t*8))-.5)*.75-.1,FIRE);
+
+const PAT={
+ border:(x,y,a,b)=>(x===0||x===9||y===0||y===15)?b:(y>=2&&y<=3?mx(a,b,.5):a),
+ vgrad:(x,y,a,b)=>mx(a,b,y/15),
+ hstripe:(x,y,a,b)=>(y>>1)%2?b:a,
+ vstripe:(x,y,a,b)=>(x>>1)%2?b:a,
+ cross:(x,y,a,b)=>(x===4||x===5||y===6||y===7)?b:a,
+ diag:(x,y,a,b)=>((x+y)>>1)%2?b:a,
+ checker:(x,y,a,b)=>((x>>1)+(y>>1))%2?b:a,
+ chevron:(x,y,a,b)=>Math.floor(y+Math.abs(x-4.5))%6<3?a:b,
+ emblem:(x,y,a,b)=>Math.abs(x-4.5)+Math.abs(y-7.5)<4?b:(x===0||x===9?mx(a,b,.3):a),
+ dots:(x,y,a,b)=>(x%3===1&&y%3===1)?b:a
+};
+const NCAPES=[
+ ['Королевский синий','border','#1d3a8a','#f5c542'],['Багровый','border','#7a1020','#e8d9a0'],['Изумрудный','border','#0f6b45','#d9f2e6'],['Графит','border','#23252e','#8f9bff'],
+ ['Закат','vgrad','#ff7a45','#7b2ff7'],['Океанский бриз','vgrad','#1fb6d6','#13356b'],['Мята','vgrad','#7ee8b0','#157a6b'],['Сумерки','vgrad','#3b2a6b','#0a0a1a'],
+ ['Тигр','hstripe','#e8821a','#1a1209'],['Пират','hstripe','#151515','#e8e8e8'],['Конфета','hstripe','#ff6fa5','#ffe3ef'],['Лесной','hstripe','#2f6b2f','#183a18'],
+ ['Бордо','vstripe','#5a0f2a','#c9a86a'],['Циан','vstripe','#12b5c9','#0b4a63'],['Лаванда','vstripe','#a98bff','#5a3fb8'],['Песчаный','vstripe','#d8b878','#8a6a38'],
+ ['Крестоносец','cross','#e8e8f0','#c8102e'],['Ночной крест','cross','#101428','#6a7aff'],['Золотой крест','cross','#1a1a1a','#f5c542'],['Скандинавский','cross','#1f6fd1','#fff1a8'],
+ ['Мандарин','diag','#ff8c1a','#ffd27a'],['Космос','diag','#1b1f4a','#4a5bff'],['Роза','diag','#d6336c','#ffb3cf'],['Хаки','diag','#6b7240','#3a4025'],
+ ['Шахматный','checker','#f0f0f0','#202020'],['Красные шашки','checker','#c01c28','#1c1c1c'],['Мозаика','checker','#2a9d8f','#e9c46a'],['Фиолетовая клетка','checker','#6c3fc9','#d8c8ff'],
+ ['Шеврон огня','chevron','#e63f1c','#ffc247'],['Шеврон льда','chevron','#bfe9ff','#3a8fd9'],['Шеврон леса','chevron','#1f7a3a','#a6e08a'],['Шеврон ночи','chevron','#12122a','#7a5cff'],
+ ['Синий алмаз','emblem','#17306b','#59d0ff'],['Рубиновый алмаз','emblem','#4a0d1a','#ff4d6d'],['Золотой алмаз','emblem','#2a2112','#ffd34d'],['Нефритовый алмаз','emblem','#0d3b2e','#6dffb8'],
+ ['Красный горошек','dots','#d8262f','#ffffff'],['Звёздная пыль','dots','#0e1330','#e8eaff'],['Бирюзовый горох','dots','#0f8b8d','#d8fffb'],['Лимонный','dots','#f2d21b','#f28c1b']
+].map(([n,p,a,b],i)=>{const A=h2c(a),B=h2c(b);return{id:'n'+String(i+1).padStart(2,'0'),name:n,px:(x,y)=>PAT[p](x,y,A,B)}});
+
+const ACAPES=[
+ {name:'Ангельские крылья',wing:'angel',px:(x,y)=>mx([255,255,255],[190,210,255],y/15)},
+ {name:'Крылья дракона',wing:'dragon',px:(x,y)=>mx([120,10,20],[40,0,8],y/15)},
+ {name:'Крылья летучей мыши',wing:'bat',px:(x,y)=>mx([50,30,80],[12,8,24],y/15)},
+ {name:'Крылья феникса',wing:'phoenix',tx:1,px:fireFn},
+ {name:'Крылья бабочки',wing:'butterfly',px:(x,y)=>mx([255,122,217],[106,122,255],y/15)},
+ {name:'Золотой нимб',halo:'gold',px:(x,y)=>(x===0||x===9)?[255,215,90]:mx([255,255,255],[255,236,160],y/15)},
+ {name:'Тёмный нимб',halo:'dark',px:(x,y)=>mx([60,20,90],[8,4,16],y/15)},
+ {name:'Огненный нимб',halo:'fire',tx:1,px:fireFn},
+ {name:'Огненный',tx:1,px:fireFn},
+ {name:'Ледяной',tx:1,px:(x,y,t)=>{if(hash(x,y,Math.floor(t*4))>.94)return[255,255,255];const w=.5+.5*Math.sin(x*.8+y*.5-t*2);return mx([120,200,255],[220,245,255],clamp(w*.6+y/40))}},
+ {name:'Галактика',tx:1,px:(x,y,t)=>{const n=hash(x,y);let c=hsl(255+30*Math.sin(x*.5+y*.2+t*.6),.65,.1+.07*Math.sin(y*.4-t));if(n>.9)c=mx(c,[255,255,255],.5+.5*Math.sin(t*3+n*40));return c}},
+ {name:'Радуга',tx:1,px:(x,y,t)=>hsl(x*14+y*10+t*120,.85,.55)},
+ {name:'Матрица',tx:1,px:(x,y,t)=>{const sp=.5+hash(x,0)*.9,hd=(t*7*sp+hash(x,1)*22)%24,d=hd-y;if(d<0||d>9)return[0,12,0];const b=1-d/9;return d<1?[210,255,210]:[0,60+195*b,20*b]}},
+ {name:'Молния',tx:1,px:(x,y,t)=>{const k=Math.floor(t*2.2),bx=4.5+2.2*Math.sin(y*.9+k*3.1),fl=Math.pow(Math.max(0,Math.sin(t*4.4)),10),d=Math.abs(x-bx);return mx(mx([8,10,40],[30,40,110],y/15),[200,235,255],Math.max(0,1-d/1.3)*(.35+.65*fl))}},
+ {name:'Лава',tx:1,px:(x,y,t)=>ramp(.5+.3*Math.sin(x*.9+t*1.5)*Math.sin(y*.6-t*1.2)+.22*Math.sin((x+y)*.7+t*2),LAVA)},
+ {name:'Океан',tx:1,px:(x,y,t)=>{const w=Math.sin(x*.7+y*.5+t*3)+Math.sin(y*.9-t*2),c=mx([10,60,140],[40,170,220],(w+2)/4);return w>1.6?mx(c,[255,255,255],.7):c}},
+ {name:'Сакура',tx:1,px:(x,y,t)=>{for(let k=0;k<6;k++){const px=(hash(k,1)*10+Math.sin(t*1.3+k)*1.4+10)%10,py=(t*(2+hash(k,2)*2)+hash(k,3)*16)%16;if(Math.floor(px)===x&&Math.floor(py)===y)return[255,245,250]}return mx([255,190,215],[230,120,170],y/15)}},
+ {name:'Призрак',tx:1,px:(x,y,t)=>[190,235,255,(.45+.3*Math.sin(t*2+y*.35+x*.2))*255]},
+ {name:'Золотое сияние',tx:1,px:(x,y,t)=>{const d=(x+y*.7)-((t*8)%30-6),sh=Math.exp(-d*d/3);return mx(mx([150,100,10],[255,205,60],.5+.5*Math.sin(y*.5)),[255,255,230],sh)}},
+ {name:'Неон',tx:1,px:(x,y,t)=>{const e=Math.min(x,9-x,y,15-y),hu=t*90;if(e===0)return hsl(hu,1,.6);if(e===1)return mx([10,10,20],hsl(hu,1,.5),.35);return((x===4||x===5)&&y>=5&&y<=10)?mx([10,10,20],hsl(hu+180,1,.55),.4+.6*(.5+.5*Math.sin(t*3))):[10,10,20]}},
+ hatDef('rainbow','Шляпа самурая'),
+ hatDef('launcher','Шляпа Espada'),
+ hatDef('black','Чёрная шляпа'),
+ hatDef('red','Красная шляпа'),
+ hatDef('white','Белая шляпа')
+].map((d,i)=>({...d,id:'a'+String(i+1).padStart(2,'0')}));
+const CAPE_BY={};[...NCAPES,...ACAPES].forEach(d=>CAPE_BY[d.id]=d);
+
+function capeTex(def,t,cv){const g=cv.getContext('2d');if(def.tex){g.clearRect(0,0,64,32);g.drawImage(def.tex,0,0);return}const im=g.createImageData(64,32),d=im.data;
+ const put=(X,Y,c,k)=>{const i=(Y*64+X)*4;d[i]=c[0]*k;d[i+1]=c[1]*k;d[i+2]=c[2]*k;d[i+3]=c[3]==null?255:c[3]};
+ for(let y=0;y<16;y++)for(let x=0;x<10;x++){const c=def.px(x,y,t);put(1+x,1+y,c,1);put(12+x,1+y,c,.62);
+  if(x===0)put(0,1+y,c,.8);if(x===9)put(11,1+y,c,.8);if(y===0)put(1+x,0,c,.9);if(y===15)put(11+x,0,c,.7)}
+ g.putImageData(im,0,0)}
+
+function defSkin(){if(SK.def)return SK.def;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ const R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ R('#c8956b',0,0,32,16);R('#5a3a22',8,0,8,8);R('#5a3a22',24,8,8,8);R('#5a3a22',8,8,8,2);R('#5a3a22',0,8,8,2);R('#5a3a22',16,8,8,2);
+ R('#ffffff',9,12,2,1);R('#ffffff',13,12,2,1);R('#3b4cc0',10,12,1,1);R('#3b4cc0',14,12,1,1);R('#8a4b3a',11,14,2,1);
+ R('#2a9d8f',16,16,24,16);R('#c8956b',40,16,16,16);R('#2a9d8f',40,16,16,6);R('#c8956b',32,48,16,16);R('#2a9d8f',32,48,16,6);
+ R('#3b4cc0',0,16,16,16);R('#3b4cc0',16,48,16,16);return SK.def=c}
+
+function capeBox(){const s=SK.s,w=10,h=16,d=1,u=0,v=0,W=w*s,H=h*s,D=d*s,el=document.createElement('div');el.className='bx';const faces=[];
+ const F=(r,fw,fh,tf)=>{const f=document.createElement('canvas');f.width=r[2];f.height=r[3];f.className='fc';f.style.cssText=`width:${fw}px;height:${fh}px;margin-left:${-fw/2}px;margin-top:${-fh/2}px;transform:${tf}`;el.appendChild(f);faces.push([f,r])};
+ F([u+d,v+d,w,h],W,H,`translateZ(${D/2}px)`);
+ F([u+2*d+w,v+d,w,h],W,H,`rotateY(180deg) translateZ(${D/2}px)`);
+ F([u,v+d,d,h],D,H,`rotateY(-90deg) translateZ(${W/2}px)`);
+ F([u+d+w,v+d,d,h],D,H,`rotateY(90deg) translateZ(${W/2}px)`);
+ F([u+d,v,w,d],W,D,`rotateX(90deg) translateZ(${H/2}px)`);
+ F([u+d+w,v,w,d],W,D,`rotateX(-90deg) translateZ(${H/2}px)`);
+ return{el,faces}}
+
+function drawWing(c,kind,t){const W=c.width,H=c.height,g=c.getContext('2d');g.clearRect(0,0,W,H);g.lineJoin='round';g.lineCap='round';
+ if(kind==='angel'||kind==='phoenix'){
+  const x0=2,y0=H*.3,n=7;
+  const fe=(ang,len,wid,fill,stroke)=>{g.save();g.translate(x0,y0);g.rotate(ang*Math.PI/180);g.beginPath();g.ellipse(len/2,0,len/2,wid,0,0,Math.PI*2);g.fillStyle=fill(len);g.fill();g.strokeStyle=stroke;g.lineWidth=1;g.stroke();g.restore()};
+  const fillMain=kind==='angel'?()=>'#ffffff':len=>{const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,'hsl(48,100%,62%)');gr.addColorStop(1,`hsl(${8+12*Math.sin(t*6)},100%,50%)`);return gr};
+  const fillCov=kind==='angel'?()=>'#eef2ff':len=>{const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,'hsl(55,100%,70%)');gr.addColorStop(1,`hsl(${28+14*Math.sin(t*6+2)},100%,55%)`);return gr};
+  const stk=kind==='angel'?'#b9c6ee':'#9a2a08';
+  for(let i=n-1;i>=0;i--){const k=i/(n-1);fe(-38+k*92,W*(1-.36*k),H*.075,fillMain,stk)}
+  for(let i=4;i>=0;i--){const k=i/4;fe(-22+k*80,W*.5*(1-.25*k),H*.06,fillCov,stk)}
+ }else if(kind==='dragon'||kind==='bat'){
+  const P=(a,b)=>({x:W*a,y:H*b}),h0=P(.02,.3),wr=P(.36,.05),tips=[P(.98,.03),P(.9,.4),P(.68,.64),P(.42,.8)],bd=P(.06,.66);
+  const mem=kind==='dragon'?['#c8202e','#5a0610','#2a0207']:['#2e1c48','#0d0818','#6b46a8'];
+  const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,mem[0]);gr.addColorStop(1,mem[1]);
+  const sc=(a,b)=>{const mxp=(a.x+b.x)/2,myp=(a.y+b.y)/2;return[mxp+(wr.x-mxp)*.3,myp+(wr.y-myp)*.3]};
+  g.beginPath();g.moveTo(h0.x,h0.y);g.lineTo(wr.x,wr.y);g.lineTo(tips[0].x,tips[0].y);
+  for(let i=0;i<3;i++){const[cx,cy]=sc(tips[i],tips[i+1]);g.quadraticCurveTo(cx,cy,tips[i+1].x,tips[i+1].y)}
+  {const[cx,cy]=sc(tips[3],bd);g.quadraticCurveTo(cx,cy,bd.x,bd.y)}
+  g.closePath();g.fillStyle=gr;g.fill();g.strokeStyle=mem[2];g.lineWidth=1.4;g.stroke();
+  g.strokeStyle=mem[2];g.lineWidth=1.6;g.beginPath();for(const tp of tips){g.moveTo(wr.x,wr.y);g.lineTo(tp.x,tp.y)}g.stroke();
+  g.lineWidth=2.6;g.beginPath();g.moveTo(h0.x,h0.y);g.lineTo(wr.x,wr.y);g.stroke();
+  g.fillStyle=mem[2];g.beginPath();g.moveTo(wr.x-2,wr.y);g.lineTo(wr.x+1,wr.y-H*.07);g.lineTo(wr.x+3,wr.y);g.fill();
+ }else{
+  const lobe=(cx,cy,rx,ry,rot,c1,c2)=>{g.save();g.translate(W*cx,H*cy);g.rotate(rot);const gr=g.createLinearGradient(-rx*W,0,rx*W,0);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.beginPath();g.ellipse(0,0,rx*W,ry*H,0,0,Math.PI*2);g.fillStyle=gr;g.fill();g.strokeStyle='#2a1038';g.lineWidth=1.4;g.stroke();g.restore()};
+  lobe(.5,.3,.5,.27,-.28,'#ff7ad9','#6a7aff');lobe(.4,.7,.34,.2,.35,'#ffd27a','#ff7ad9');
+  g.fillStyle='rgba(255,255,255,.85)';[[.74,.2,.07],[.58,.36,.045],[.52,.68,.055],[.3,.74,.04]].forEach(([a,b,r])=>{g.beginPath();g.arc(W*a,H*b,H*r,0,Math.PI*2);g.fill()});
+ }}
+const WINGP={angel:[16,15,3.2],dragon:[20,12,2.1],bat:[18,16,2.8],phoenix:[14,14,3.6],butterfly:[22,24,4.2]};
+const HATN=24;
+const HATS={
+ rainbow:{pal:[[255,64,96],[255,140,50],[255,214,72],[255,250,236],[96,200,255],[92,110,255],[170,90,255],[255,90,200]],spread:.7,spd:.1,band:[[255,250,236],[255,214,72],[96,200,255],[255,90,200]],sw:[255,255,255],swp:.45,bands:[[30,33],[62,65]],al:.5,rim:[[255,90,200],[96,200,255],[255,214,72]]},
+ launcher:{pal:[[58,70,200],[91,108,255],[143,155,255],[120,84,240]],spread:.5,spd:.12,band:[[210,218,255],[143,155,255]],sw:[235,238,255],swp:.5,bands:[[22,25],[48,50],[53,55]],al:.5,rim:[[143,155,255],[91,108,255]]},
+ black:{pal:[[14,14,24],[40,22,62],[16,34,54],[34,16,34]],spread:.45,spd:.08,band:[[226,190,100],[255,222,140]],sw:[170,180,255],swp:.38,bands:[[38,41],[70,71],[86,90]],al:.62,rim:[[226,190,100],[190,200,255]]},
+ red:{pal:[[176,16,40],[232,56,42],[136,14,62],[212,30,74]],spread:.5,spd:.1,band:[[255,204,96],[255,228,160]],sw:[255,190,150],swp:.5,bands:[[18,21],[54,63]],al:.52,rim:[[255,204,96],[255,120,100]]},
+ white:{pal:[[255,255,255],[255,230,242],[230,242,255],[244,234,255]],spread:.5,spd:.09,band:[[120,150,232],[176,132,232]],sw:[196,222,255],swp:.42,bands:[[26,27],[42,43],[58,59],[74,75]],al:.55,rim:[[170,196,255],[255,190,230]]}
+};
+const hatMix=(st,u)=>{u=(((u%1)+1)%1)*st.length;const i=Math.floor(u),f=u-i;return mx(st[i%st.length],st[(i+1)%st.length],f)};
+const rgb=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+function hatPx(k,x,y,t){const h=HATS[k],rows={5:[4,5],6:[3,6],7:[2,7],8:[1,8],9:[0,9]},r=rows[y];if(!r||x<r[0]||x>r[1])return[0,0,0,0];
+ let c=y===9?hatMix(h.band,x/9+t*.1):hatMix(h.pal,x/9*h.spread+t*h.spd);c=mx(c,h.sw,Math.max(0,Math.sin(t*2.2-x*.7-y*.9))*.45);return[c[0],c[1],c[2],205]}
+function hatDef(k,name){return{name,hat:k,tx:1,px:(x,y,t)=>hatPx(k,x,y,t)}}
+const HALOS={gold:{c:'#ffd84a',g:'rgba(255,216,74,.85)'},dark:{c:'#7a3cff',g:'rgba(122,60,255,.85)'},fire:{c:'#ff7a1a',g:'rgba(255,90,0,.9)'}};
+
+function capeBuild(st){SK.fx=null;if(!capeSel)return;const def=CAPE_BY[capeSel];if(!def)return;const s=SK.s;
+ const cv=document.createElement('canvas');cv.width=64;cv.height=32;
+ const part=document.createElement('div');part.className='pt';part.style.transformOrigin=`0px ${-8*s}px 0px`;
+ const cb=def.hat?{el:null,faces:[]}:capeBox();if(cb.el){part.appendChild(cb.el);st.appendChild(part)}
+ const fx={def,cv,part:def.hat?null:part,faces:cb.faces,wings:[],halo:null};
+ if(def.wing){const W=14*s,H=12*s;
+  for(const side of[1,-1]){const wrap=document.createElement('div');wrap.className='pt';wrap.style.transform=`translate3d(${side*1.2*s}px,${-5.5*s}px,${-3.5*s}px)`;
+   const fl=document.createElement('div');fl.className='pt';fl.style.transform=side<0?'scaleX(-1)':'none';
+   const el=document.createElement('div');el.className='pt';el.style.cssText=`width:${W}px;height:${H}px;left:0;top:${-.28*H}px;transform-origin:0 28%`;
+   const c=document.createElement('canvas');c.width=56;c.height=48;c.className='wgc';el.appendChild(c);fl.appendChild(el);wrap.appendChild(fl);st.appendChild(wrap);
+   drawWing(c,def.wing,0);fx.wings.push({el,c})}}
+ if(def.halo){const hd=HALOS[def.halo],R=9*s,el=document.createElement('div');el.className='pt';
+  const ring=document.createElement('div');ring.style.cssText=`position:absolute;left:${-R/2}px;top:${-R/2}px;width:${R}px;height:${R}px;border-radius:50%;box-sizing:border-box;border:${.55*s}px solid ${hd.c};box-shadow:0 0 14px ${hd.g},inset 0 0 10px ${hd.g}`;
+  el.appendChild(ring);st.appendChild(el);fx.halo={el,ring,hd,fire:def.halo==='fire'}}
+ if(def.hat){const h=HATS[def.hat],N=HATN,R=8.2*s,H=5.2*s,L=Math.hypot(R,H),cw=2*R*Math.sin(Math.PI/N)*1.05,th=Math.atan2(R,H)*180/Math.PI;
+  const el=document.createElement('div');el.className='pt';el.style.transform=`translate3d(0px,${-20.8*s}px,0px)`;const fs=[];
+  const mk=css=>{const d=document.createElement('div');d.style.cssText='position:absolute;'+css;el.appendChild(d);return d};
+  for(let i=0;i<N;i++)fs.push(mk(`left:${-cw/2}px;top:0;width:${cw}px;height:${L}px;transform-origin:50% 0;transform:rotateY(${i*360/N}deg) rotateX(${th}deg);clip-path:polygon(50% 0,100% 100%,0 100%)`));
+  const rim=mk(`left:${-R}px;top:${-R}px;width:${2*R}px;height:${2*R}px;border-radius:50%;box-sizing:border-box;border:${.45*s}px solid #fff;transform:translate3d(0px,${H}px,0px) rotateX(90deg)`);
+  const R2=R*.9,rim2=mk(`left:${-R2}px;top:${-R2}px;width:${2*R2}px;height:${2*R2}px;border-radius:50%;box-sizing:border-box;border:${.2*s}px solid #fff;transform:translate3d(0px,${H-.1*s}px,0px) rotateX(90deg)`);
+  const beads=[];for(let i=0;i<N/2;i++)beads.push(mk(`left:${-.45*s}px;top:${-.45*s}px;width:${.9*s}px;height:${.9*s}px;border-radius:50%;transform:rotateY(${i*720/N}deg) translate3d(0px,${H}px,${R}px)`));
+  const balls=[0,90].map(r=>mk(`left:${-.8*s}px;top:${-1.5*s}px;width:${1.6*s}px;height:${1.6*s}px;border-radius:50%;transform:rotateY(${r}deg)`));
+  const cords=[],tas=[];
+  for(const sx of[-1,1]){for(const r of[0,90]){cords.push(mk(`left:${sx*4.7*s-.2*s}px;top:${H}px;width:${.4*s}px;height:${7.2*s}px;transform:rotateY(${r}deg)`));
+    tas.push(mk(`left:${sx*4.7*s-.45*s}px;top:${H+6.9*s}px;width:${.9*s}px;height:${.9*s}px;border-radius:50%;transform:rotateY(${r}deg)`))}}
+  st.appendChild(el);fx.hat={h,fs,rim,rim2,beads,balls,cords,tas}}
+ SK.fx=fx;capeTick(0,true)}
+
+function capeTick(t,force){const fx=SK.fx;if(!fx)return;const s=SK.s,d=fx.def;
+ if(fx.part&&(force||d.tx)){capeTex(d,t,fx.cv);for(const[f,r]of fx.faces){const g=f.getContext('2d');g.clearRect(0,0,r[2],r[3]);g.drawImage(fx.cv,r[0],r[1],r[2],r[3],0,0,r[2],r[3])}}
+ if(fx.part)fx.part.style.transform=`translate3d(0px,0px,${-2.6*s}px) rotateX(${-6-2.2*Math.sin(t*1.8)}deg) rotateY(180deg)`;
+ if(fx.wings.length){const[b,a,f]=WINGP[d.wing],th=b+a*Math.sin(t*f);
+  for(const w of fx.wings){w.el.style.transform=`rotateY(${th}deg) rotateZ(-8deg)`;if(d.wing==='phoenix')drawWing(w.c,'phoenix',t)}}
+ if(fx.hat){const Z=fx.hat,h=Z.h;
+  Z.fs.forEach((f,i)=>{const base=hatMix(h.pal,i/HATN*h.spread+t*h.spd),p=((t*h.swp+i*.035)%1)*150-25,al=h.al*(i%2?.9:1.08),bd=rgb(hatMix(h.band,i/HATN+t*.08),.85);
+   let g='transparent 0%';for(const[x0,x1]of h.bands)g+=`,transparent ${x0}%,${bd} ${x0}%,${bd} ${x1}%,transparent ${x1}%`;
+   f.style.background=`linear-gradient(180deg,transparent ${p-14}%,${rgb(h.sw,.5)} ${p}%,transparent ${p+14}%),linear-gradient(180deg,${g},transparent 100%),linear-gradient(90deg,rgba(255,255,255,.22),transparent 7%,transparent 93%,rgba(0,0,0,.18)),repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 4px),repeating-linear-gradient(62deg,rgba(0,0,0,.13) 0 1px,transparent 1px 5px),${rgb(base,al)}`});
+  const rc=hatMix(h.rim,t*.12);Z.rim.style.borderColor=rgb(rc,.95);Z.rim.style.boxShadow=`0 0 12px ${rgb(rc,.7)}`;Z.rim2.style.borderColor=rgb(hatMix(h.band,t*.1+.3),.75);
+  Z.beads.forEach((b,i)=>{b.style.background=`radial-gradient(circle at 35% 30%,#fff,${rgb(hatMix(h.band,i/Z.beads.length+t*.15),1)} 62%)`});
+  const bc=rgb(hatMix(h.band,t*.1),.9),kn=`radial-gradient(circle at 35% 30%,#fff,${bc} 65%)`;Z.cords.forEach(c=>c.style.background=bc);Z.tas.concat(Z.balls).forEach(c=>c.style.background=kn)}
+ if(fx.halo){const h=fx.halo;h.el.style.transform=`translate3d(0px,${-18.8*s+3*Math.sin(t*2)}px,${-.3*s}px) rotateX(76deg) rotateY(${6*Math.sin(t*1.6)}deg)`;
+  if(h.fire)h.ring.style.boxShadow=`0 0 ${12+6*Math.sin(t*9)}px ${h.hd.g},inset 0 0 10px ${h.hd.g}`}}
+
+function thumbDraw(cv,def,t){const g=cv.getContext('2d');if(def.tex){g.clearRect(0,0,10,16);g.drawImage(def.tex,1,1,10,16,0,0,10,16);return}const im=g.createImageData(10,16);
+ for(let y=0;y<16;y++)for(let x=0;x<10;x++){const c=def.px(x,y,t),i=(y*10+x)*4;im.data[i]=c[0];im.data[i+1]=c[1];im.data[i+2]=c[2];im.data[i+3]=c[3]==null?255:c[3]}
+ g.putImageData(im,0,0)}
+function thumbTick(t){if(!SK.thumbs||!SK.thumbs.length)return;SK.fr=(SK.fr||0)+1;if(SK.fr%3)return;for(const o of SK.thumbs)thumbDraw(o.cv,o.def,t)}
+
+let cpTab='n';
+function capesRender(){const box=$('cpgrid');box.textContent='';SK.thumbs=[];
+ const none=document.createElement('div');none.className='cp'+(capeSel?'':' on');none.dataset.id='';
+ const nx=document.createElement('div');nx.className='no';nx.textContent='∅';const nl=document.createElement('small');nl.dataset.t='cp_none';nl.textContent=T[L].cp_none;
+ none.append(nx,nl);none.onclick=()=>capeSelect('',true);box.appendChild(none);
+ if(cpTab==='u'){const up=document.createElement('div');up.className='cp';const pl=document.createElement('div');pl.className='plus';pl.textContent='+';const ul=document.createElement('small');ul.dataset.t='cp_up';ul.textContent=T[L].cp_up.replace('⬆ ','');up.append(pl,ul);up.onclick=()=>$('cpfile').click();box.appendChild(up)}
+ for(const def of(cpTab==='n'?NCAPES:cpTab==='a'?ACAPES:CUSTOM)){const e=document.createElement('div');e.className='cp'+(capeSel===def.id?' on':'');e.dataset.id=def.id;e.title=def.name;
+  const cv=document.createElement('canvas');cv.width=10;cv.height=16;thumbDraw(cv,def,0);if(def.tx)SK.thumbs.push({cv,def});
+  const sm=document.createElement('small');sm.textContent=def.name;e.append(cv,sm);
+  const tag=def.wing?'cp_w':def.halo?'cp_h':def.hat?'cp_hat':null;if(tag){const i=document.createElement('i');i.dataset.t=tag;i.textContent=T[L][tag];e.appendChild(i)}
+  if(def.custom){const x=document.createElement('b');x.className='cdel';x.textContent='✕';x.onclick=ev=>{ev.stopPropagation();customDel(def.id)};e.appendChild(x)}
+  e.onclick=()=>capeSelect(def.id,true);box.appendChild(e)}}
+function capeSelect(id,save){capeSel=CAPE_BY[id]?id:'';$('cpname').textContent=capeSel?CAPE_BY[capeSel].name:'';
+ document.querySelectorAll('#cpgrid .cp').forEach(e=>e.classList.toggle('on',e.dataset.id===capeSel));
+ $('skdrop').style.display=(SK.img||capeSel)?'none':'flex';skBuild();
+ skRun(document.getElementById('p-skin').classList.contains('on'));if(save)api.save(cur())}
+function capesTab(t){cpTab=t;$('cptn').classList.toggle('on',t==='n');$('cpta').classList.toggle('on',t==='a');$('cptu').classList.toggle('on',t==='u');capesRender()}
+$('cptn').onclick=()=>capesTab('n');$('cpta').onclick=()=>capesTab('a');$('cptu').onclick=()=>capesTab('u');
+let cpIsOpen=false;
+function cpOpen(on){if(on===cpIsOpen)return;cpIsOpen=on;$('cpdrawer').classList.toggle('open',on);$('cpbtn').classList.toggle('act',on);$('p-skin').classList.toggle('cpo',on);
+ const from=SK.k,to=on?.6:1,t0=performance.now();
+ (function st(n){const k=Math.min(1,(n-t0)/450),e=1-Math.pow(1-k,3);SK.k=from+(to-from)*e;skApply();if(k<1)requestAnimationFrame(st)})(t0)}
+$('cpbtn').onclick=()=>cpOpen(!cpIsOpen);
+$('cpclose').onclick=()=>cpOpen(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')cpOpen(false)});
+const CUSTOM=[];let cpMsgT=0;
+function cpMsg(t){const h=$('cphint');h.textContent=t;h.style.color='#ff8a97';clearTimeout(cpMsgT);cpMsgT=setTimeout(()=>{h.textContent=T[L].cp_hint;h.style.color=''},3500)}
+function capeNormalize(im){const w=im.width,h=im.height;if(!((w===22&&h===17)||(w>=64&&w%64===0&&h*2===w)))return null;
+ const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ if(w===22)g.drawImage(im,0,0);else g.drawImage(im,0,0,w,h,0,0,64,32);return c}
+function customDef(id,name,url){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=capeNormalize(im);res(c?{id,name,custom:true,tex:c}:null)};im.onerror=()=>res(null);im.src=url})}
+async function customLoad(){try{for(const o of await api.capeList()){const d=await customDef(o.id,o.name,o.data);if(d){CUSTOM.push(d);CAPE_BY[d.id]=d}}}catch{}}
+async function capeFile(f){if(!f)return;if(f.type!=='image/png'||f.size>3e6){cpMsg(T[L].cp_bad);return}
+ const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+ const name=f.name.replace(/\.png$/i,'').slice(0,24)||'Cape',tmp=await customDef('tmp',name,url);
+ if(!tmp){cpMsg(T[L].cp_bad);return}
+ const id=await api.capeAdd(name,tmp.tex.toDataURL('image/png').split(',')[1]);
+ const def={id,name,custom:true,tex:tmp.tex};CUSTOM.push(def);CAPE_BY[id]=def;capesTab('u');capeSelect(id,true)}
+async function customDel(id){await api.capeDel(id);const i=CUSTOM.findIndex(d=>d.id===id);if(i>=0)CUSTOM.splice(i,1);delete CAPE_BY[id];
+ if(capeSel===id)capeSelect('',true);capesRender()}
+$('cpup').onclick=()=>$('cpfile').click();
+$('cpfile').onchange=e=>{capeFile(e.target.files[0]);e.target.value=''};
+const cpd=$('cpdrawer');
+['dragenter','dragover'].forEach(n=>cpd.addEventListener(n,e=>{e.preventDefault();cpd.classList.add('drag')}));
+['dragleave','drop'].forEach(n=>cpd.addEventListener(n,e=>{e.preventDefault();cpd.classList.remove('drag')}));
+cpd.addEventListener('drop',e=>capeFile(e.dataTransfer.files[0]));
+function capesInit(){if(capeSel&&!CAPE_BY[capeSel])capeSel='';cpTab=capeSel.startsWith('a')?'a':capeSel.startsWith('u')?'u':'n';
+ capesTab(cpTab);capeSelect(capeSel,false)}
+
+/* ---------- ресурспаки ---------- */
+const pkMsg=t=>{$('pkmsg').textContent=t||''};
+async function packsRender(){const l=await api.packsList(),box=$('pklist');box.textContent='';
+ if(!l.length){const h=document.createElement('small');h.className='hint';h.textContent=T[L].pk_empty;box.appendChild(h);return}
+ for(const p of l){const r=document.createElement('div');r.className='pk';
+  const lb=document.createElement('label');lb.className='chk';const cb=document.createElement('input');cb.type='checkbox';cb.checked=p.on;
+  const sp=document.createElement('span');sp.textContent=p.name.replace(/\.zip$/i,'');lb.append(cb,sp);
+  const sz=document.createElement('small');sz.textContent=(p.size/1048576).toFixed(1)+' MB';
+  const bt=document.createElement('button');bt.className='sec';bt.textContent='✕';
+  cb.onchange=()=>api.packToggle(p.name,cb.checked);
+  bt.onclick=async()=>{await api.packDel(p.name);packsRender()};
+  r.append(lb,sz,bt);box.appendChild(r)}}
+async function packsAdd(files){pkMsg('');for(const f of files){const r=await api.packAdd(api.pathOf(f));if(!r.ok)pkMsg(T[L].pk_bad+': '+f.name)}packsRender()}
+const pkd=$('pkdrop');
+$('pkpick').onclick=()=>$('pkfile').click();$('pkfile').onchange=e=>{packsAdd([...e.target.files]);e.target.value=''};
+$('pkopen').onclick=()=>api.packsOpen();
+['dragenter','dragover'].forEach(n=>pkd.addEventListener(n,e=>{e.preventDefault();pkd.classList.add('drag')}));
+['dragleave','drop'].forEach(n=>pkd.addEventListener(n,e=>{e.preventDefault();pkd.classList.remove('drag')}));
+pkd.addEventListener('drop',e=>packsAdd([...e.dataTransfer.files]));
+
+const UPD={
+  ru:{title:'Обновления',avail:'Доступно обновление',dl:'Скачиваю версию ',ready:'Обновление готово',readyM:'Версия {v} скачана. Перезапустить лаунчер и установить?',now:'Перезапустить',later:'Позже',err:'Не удалось проверить обновления',ver:'Версия',chk:'Проверить обновления',checking:'Проверяю…',none:'У вас последняя версия',dev:'В режиме разработки обновления отключены',news:'Обновлено до {v}',newsM:'Что нового:',ok:'Понятно'},
+  en:{title:'Updates',avail:'Update available',dl:'Downloading version ',ready:'Update ready',readyM:'Version {v} downloaded. Restart the launcher and install?',now:'Restart',later:'Later',err:'Could not check for updates',ver:'Version',chk:'Check for updates',checking:'Checking…',none:'You have the latest version',dev:'Updates are disabled in development mode',news:'Updated to {v}',newsM:"What's new:",ok:'Got it'},
+  uk:{title:'Оновлення',avail:'Доступне оновлення',dl:'Завантажую версію ',ready:'Оновлення готове',readyM:'Версію {v} завантажено. Перезапустити лаунчер і встановити?',now:'Перезапустити',later:'Пізніше',err:'Не вдалося перевірити оновлення',ver:'Версія',chk:'Перевірити оновлення',checking:'Перевіряю…',none:'У вас остання версія',dev:'У режимі розробки оновлення вимкнено',news:'Оновлено до {v}',newsM:'Що нового:',ok:'Зрозуміло'}
+};
+const U=()=>UPD[L]||UPD.ru;
+let updVer='',updMode='';
+function applyUpdLang(){const u=U();$('verT').textContent=u.title;$('verL').textContent=u.ver;$('updChk').textContent=u.chk;}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(applyUpdLang,0)));
+applyUpdLang();
+function updShow(o){
+  const u=U();
+  $('updT').textContent=o.title;$('updM').textContent=o.msg||'';
+  $('updN').textContent=o.notes||'';$('updN').classList.toggle('on',!!o.notes);
+  $('updBar').style.display=o.pct==null?'none':'block';
+  if(o.pct!=null)$('updBar').firstChild.style.width=o.pct+'%';
+  $('updGo').style.display=o.go?'inline-block':'none';$('updNo').style.display=o.no?'inline-block':'none';
+  $('updGo').textContent=o.go||'';$('updNo').textContent=o.no||'';
+  $('upd').classList.add('on');
+}
+$('updGo').onclick=()=>{if(updMode==='ready')api.updInstall();else $('upd').classList.remove('on')};
+$('updNo').onclick=()=>$('upd').classList.remove('on');
+api.on('update',d=>{
+  const u=U();
+  if(d.state==='available'){updVer=d.version;updMode='dl';updShow({title:u.avail,msg:u.dl+d.version,pct:0,notes:d.notes});}
+  else if(d.state==='progress'){updMode='dl';updShow({title:u.avail,msg:u.dl+updVer,pct:Math.round(d.percent||0),notes:$('updN').textContent});}
+  else if(d.state==='ready'){updVer=d.version;updMode='ready';updShow({title:u.ready,msg:u.readyM.replace('{v}',d.version),notes:d.notes,go:u.now,no:u.later});}
+  else if(d.state==='error'){log(u.err+': '+(d.message||''));}
+});
+$('updChk').onclick=async()=>{
+  const u=U(),r=$('updRes');r.textContent=u.checking;
+  const d=await api.updCheck();
+  if(d.state==='none')r.textContent=u.none;
+  else if(d.state==='dev')r.textContent=u.dev;
+  else if(d.state==='error'){r.textContent=u.err;log(u.err+': '+(d.message||''));}
+  else r.textContent=(d.state==='ready'?u.ready:u.avail)+' · '+d.version;
+};
+(async()=>{
+  try{
+    const i=await api.appInfo();$('appVer').textContent='v'+i.version;
+    const w=await api.whatsNew();
+    if(w){updMode='news';updShow({title:U().news.replace('{v}',w.version),msg:w.notes?U().newsM:'',notes:w.notes,go:U().ok});}
+  }catch(e){}
+})();
+api.on('log',log);
+api.on('progress',p=>{if(p.total)$('bar').firstChild.style.width=(p.task/p.total*100)+'%'});
+api.on('closed',()=>{$('play').disabled=false;$('playTxt').textContent=T[L].play;$('bar').firstChild.style.width='0';gameRun=false;sync()});
+</script>
+<script>
+/* ===== Визуальные эффекты: чипы + предпросмотр на Стиве. Узоры повторяют mod/.../TargetFx.java ===== */
+(()=>{
+const IDS=['radar','ripple','lock','hex','orbit','diamond','scansq'];
+const chips=$('fxchips');
+IDS.forEach(id=>{const b=document.createElement('button');b.type='button';b.className='sec chip';b.dataset.id=id;b.dataset.t='p_'+id;b.textContent=id;
+ b.onclick=()=>{const s=$('fxp');s.value=id;s.dispatchEvent(new Event('change',{bubbles:true}))};chips.appendChild(b)});
+// Стив в пикселях 16x32 (вид спереди)
+const STEVE=(()=>{const c=document.createElement('canvas');c.width=16;c.height=32;const x=c.getContext('2d');const P=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+ P('#b98a62',4,0,8,8);P('#4a3222',4,0,8,2);P('#4a3222',4,2,1,2);P('#4a3222',11,2,1,2);
+ P('#ffffff',5,4,2,1);P('#4b3a8f',6,4,1,1);P('#ffffff',9,4,2,1);P('#4b3a8f',9,4,1,1);P('#7a4a30',5,6,6,2);P('#9b6a4c',6,6,4,1);
+ P('#1fa3a8',4,8,8,12);P('#16868b',4,18,8,2);P('#b98a62',6,8,4,1);
+ P('#1fa3a8',0,8,4,4);P('#1fa3a8',12,8,4,4);P('#b98a62',0,12,4,8);P('#b98a62',12,12,4,8);
+ P('#3b3d9b',4,20,4,12);P('#3b3d9b',8,20,4,12);P('#2d2f78',7,20,1,12);P('#6b6f76',4,28,4,4);P('#6b6f76',8,28,4,4);return c})();
+const cv=$('fxcv'),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=220*dpr;cv.height=300*dpr;const g=cv.getContext('2d');
+const SC=8,CX=110,FEET=284,K=256/1.8,H=1.8;
+const X=x=>CX+x*K,Y=y=>FEET-y*K;
+const PALS={radar:['#3dff9a','#3de1ff','#7a8bff'],ripple:['#36d6ff','#8a5cff','#ff5cd0'],lock:['#ff5470','#ffb03d','#ffe23d'],hex:['#ffb347','#ff4fa3','#7a5cff'],orbit:['#4d8dff','#3dffe0','#b6ff4d'],diamond:['#ff4fa3','#a35cff','#4dc8ff'],scansq:['#6dff6a','#35f0ff','#fff23d']};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const palAt=(p,x)=>{const n=p.length,f=(((x%1)+1)%1)*n,i=Math.floor(f),u=f-i,w=u*u*(3-2*u),a=hx(p[i%n]),b=hx(p[(i+1)%n]);return `rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*w)).join(',')})`};
+function draw(id,t,hex,alpha,rb,multi){
+ const TAU=Math.PI*2,CY=1.05,R=.40,sin=Math.sin,cos=Math.cos,frac=x=>x-Math.floor(x);
+ // анимация появления повторяется раз в 6 секунд, как при захвате цели в игре
+ const ap=Math.min(1,(t%6)/.42),ease=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+ const sc=(.45+.55*ease(ap))*1.12,A=alpha*Math.min(1,ap*3);
+ const X=x=>CX+x*sc*K,Y=y=>FEET-(CY+(y-CY)*sc)*K;
+ let glow=true,ca=1;
+ const col=(al,k)=>{ca=Math.max(0,Math.min(1,al));g.fillStyle=g.strokeStyle=rb?`hsl(${(((t*.25+k*.35)%1+1)%1)*360},100%,62.5%)`:multi?palAt(PALS[id],t*.25+k*.35):hex};
+ const seg=(x0,y0,x1,y1,th,al)=>{g.globalAlpha=al;g.lineWidth=th*K*sc;g.beginPath();g.moveTo(X(x0),Y(y0));g.lineTo(X(x1),Y(y1));g.stroke()};
+ const line=(x0,y0,x1,y1,th)=>{th*=1.45;if(glow){seg(x0,y0,x1,y1,th*5,ca*.16);seg(x0,y0,x1,y1,th*2.4,ca*.34)}seg(x0,y0,x1,y1,th,ca)};
+ const arc=(cx,cy,r,a0,a1,th,n)=>{for(let i=0;i<n;i++){const p0=a0+(a1-a0)*i/n,p1=a0+(a1-a0)*(i+1)/n;line(cx+cos(p0)*r,cy+sin(p0)*r,cx+cos(p1)*r,cy+sin(p1)*r,th)}};
+ const circle=(cx,cy,r,th,n)=>arc(cx,cy,r,0,TAU,th,n);
+ const poly=(cx,cy,r,n,rot,th)=>{for(let i=0;i<n;i++){const p0=rot+TAU*i/n,p1=rot+TAU*(i+1)/n;line(cx+cos(p0)*r,cy+sin(p0)*r,cx+cos(p1)*r,cy+sin(p1)*r,th)}};
+ const rect=(x0,y0,x1,y1)=>{g.globalAlpha=ca;g.fillRect(X(x0),Y(y1),(x1-x0)*K*sc,(y1-y0)*K*sc)};
+ const wedge=(cx,cy,r,a0,a1,n)=>{g.globalAlpha=ca;g.beginPath();g.moveTo(X(cx),Y(cy));for(let i=0;i<=n;i++){const p=a0+(a1-a0)*i/n;g.lineTo(X(cx+cos(p)*r),Y(cy+sin(p)*r))}g.closePath();g.fill()};
+ const disc=(cx,cy,r,al)=>{g.globalAlpha=al;g.beginPath();g.arc(X(cx),Y(cy),r*K*sc,0,TAU);g.fill()};
+ const dot=(cx,cy,r)=>{if(glow){disc(cx,cy,r*2.6,ca*.16);disc(cx,cy,r*1.7,ca*.34)}disc(cx,cy,r,ca)};
+ g.lineCap='butt';
+ // тёмная подложка в форме эмблемы
+ {const sh={radar:['c',R*1.12],orbit:['c',R*1.12],ripple:['c',R+.06],lock:['r',.38],scansq:['r',.37],hex:['p',R*1.08,6,Math.PI/6],diamond:['p',R+.04,4,0]}[id];
+  g.fillStyle='#05060d';ca=A*.55;glow=false;
+  if(sh[0]=='c')wedge(0,CY,sh[1],0,TAU,40);else if(sh[0]=='r')rect(-sh[1],CY-sh[1],sh[1],CY+sh[1]);else wedge(0,CY,sh[1],sh[3],sh[3]+TAU,sh[2]);glow=true}
+ if(id=='radar'){
+  glow=false;col(A*.5,.5);circle(0,CY,R,.012,56);circle(0,CY,R*.66,.007,48);circle(0,CY,R*.33,.007,40);line(-R,CY,R,CY,.006);line(0,CY-R,0,CY+R,.006);
+  col(A*.8,.5);for(let i=0;i<24;i++){const a=i*TAU/24,l=i%6==0?.05:.025,r0=R+.014;line(cos(a)*r0,CY+sin(a)*r0,cos(a)*(r0+l),CY+sin(a)*(r0+l),.008)}
+  glow=true;const sw=-t*2.4,N=18;
+  for(let k=0;k<N;k++){const a0=sw+k*.085;col(A*.38*Math.pow(1-k/N,1.6),a0*.45);wedge(0,CY,R,a0,a0+.09,3)}
+  col(A,sw*.45);line(0,CY,cos(sw)*R,CY+sin(sw)*R,.016);
+  for(const b of[[.9,.62],[-2.2,.38],[3.6,.8]]){const d=(((b[0]-sw)%TAU)+TAU)%TAU,k=Math.max(0,1-d/(TAU*.8));col(A*k*k,b[0]*.45);dot(cos(b[0])*R*b[1],CY+sin(b[0])*R*b[1],.03)}
+  col(A,0);dot(0,CY,.022)}
+ else if(id=='ripple'){
+  for(let i=0;i<4;i++){const p=frac(t*.55+i/4),r=.06+p*(R-.06);col(A*Math.pow(1-p,1.4),p);circle(0,CY,r,.010+.016*(1-p),48)}
+  glow=false;col(A*.5,.5);circle(0,CY,R+.03,.007,56);glow=true;
+  for(let i=0;i<8;i++){const a0=t*.6+i*Math.PI/4;col(A*.75,a0*.45);arc(0,CY,R+.03,a0,a0+.46,.018,8)}
+  col(A,0);dot(0,CY,.035+.012*sin(t*5))}
+ else if(id=='lock'){
+  const S=.35,L=.13,ph=(t%1.7)/1.7,s=ph<.5?1+.5*Math.pow(1-ph/.5,3):1,flash=ph>=.5&&ph<.8?1-(ph-.5)/.3:0,d=S*s;
+  glow=false;col(A*.5,CY);line(-S,CY-S,S,CY-S,.007);line(-S,CY+S,S,CY+S,.007);line(-S,CY-S,-S,CY+S,.007);line(S,CY-S,S,CY+S,.007);
+  col(A*.16*flash,CY);rect(-S,CY-S,S,CY+S);glow=true;
+  col(Math.min(1,A*(.8+.2*flash)),CY);
+  for(const sx of[-1,1])for(const sy of[-1,1]){const cx=sx*d,cy=CY+sy*d;line(cx,cy,sx*(d-L),cy,.026);line(cx,cy,cx,CY+sy*(d-L),.026)}
+  col(A*.8,CY);line(d+.03,CY,d+.08,CY,.012);line(-d-.03,CY,-d-.08,CY,.012);line(0,CY+d+.03,0,CY+d+.08,.012);line(0,CY-d-.03,0,CY-d-.08,.012);
+  col(A*.85,CY);poly(0,CY,.085,4,t*1.6,.012);dot(0,CY,.018)}
+ else if(id=='hex'){
+  const rot=Math.PI/6;
+  for(let i=0;i<6;i++){const a0=rot+i*Math.PI/3,a1=a0+Math.PI/3,p=frac(t*.6-i/6),k=.3+.7*Math.exp(-p*3.2);col(A*k,a0*.45);line(cos(a0)*R,CY+sin(a0)*R,cos(a1)*R,CY+sin(a1)*R,.022)}
+  col(A*.9,.3);for(let i=0;i<6;i++){const a=rot+i*Math.PI/3;dot(cos(a)*R,CY+sin(a)*R,.016)}
+  col(A*.75,.6);poly(0,CY,R*.62,6,-t*.8,.012);col(A*.8,.9);poly(0,CY,R*.34,3,t*1.2,.014);col(A,0);dot(0,CY,.02)}
+ else if(id=='orbit'){
+  const rr=[R,R*.66,R*.38],sp=[1.6,-2.3,3.1],ph=[0,2,4];
+  glow=false;col(A*.45,.5);for(const r of rr)circle(0,CY,r,.007,56);glow=true;
+  for(let i=0;i<3;i++){const a=t*sp[i]+ph[i],dir=Math.sign(sp[i]),N=10;
+   for(let k=0;k<N;k++){const a0=a-dir*(k+1)*.11,a1=a-dir*k*.11;col(A*.7*(1-k/N),a0*.45);arc(0,CY,rr[i],a0,a1,.016*(1-.5*k/N),2)}
+   col(A,a*.45);dot(cos(a)*rr[i],CY+sin(a)*rr[i],.024)}
+  col(A,0);dot(0,CY,.026+.008*sin(t*4));glow=false;col(A*.4,0);circle(0,CY,.06+.01*sin(t*4),.008,24);glow=true}
+ else if(id=='diamond'){
+  const D=R+.02;col(A*.9,.4);poly(0,CY,D,4,0,.022);
+  for(let i=0;i<3;i++){const p=frac(t*.5+i/3),sz=D*(.2+.8*p);col(A*.8*Math.pow(1-p,1.3),p);poly(0,CY,sz,4,0,.012)}
+  for(let i=0;i<4;i++){const a=i*Math.PI/2,c=cos(a),s=sin(a);col(A,a*.45);dot(c*D,CY+s*D,.022*(1+.3*sin(t*4+i)));line(c*(D-.02),CY+s*(D-.02),c*(D-.09),CY+s*(D-.09),.012)}
+  col(A*.85,.7);poly(0,CY,.06,4,Math.PI/4+t*1.5,.012);dot(0,CY,.016)}
+ else{
+  const S=.34;col(A*.6,CY);line(-S,CY-S,S,CY-S,.018);line(-S,CY+S,S,CY+S,.018);line(-S,CY-S,-S,CY+S,.018);line(S,CY-S,S,CY+S,.018);
+  for(const sx of[-1,1])for(const sy of[-1,1])dot(sx*S,CY+sy*S,.02);
+  const ph=t*2.2,off=sin(ph)*(S-.03);let dir=Math.sign(cos(ph));if(!dir)dir=1;
+  glow=false;
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=i*S*.42,y=CY+j*S*.42,k=.35+.65*Math.exp(-Math.abs(y-(CY+off))*14);col(A*k*.8,y);rect(x-.012,y-.012,x+.012,y+.012)}
+  for(let k=0;k<8;k++){const y=CY+off-dir*k*.014;col(A*.5*(1-k/8),y);rect(-S+.015,y-.007,S-.015,y+.007)}
+  glow=true;col(A,CY+off);line(-S+.01,CY+off,S-.01,CY+off,.016);col(A*.6,.8);poly(0,CY,S*.4,4,Math.PI/4+t*1.1,.01)}
+ g.globalAlpha=1;
+}
+let lastId='';
+function frame(){requestAnimationFrame(frame);
+ if(!$('p-opt').classList.contains('on'))return;
+ let id=$('fxp').value;if(!IDS.includes(id))id=IDS[0];const on=$('fxon').checked;
+ if(id!==lastId){lastId=id;chips.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+  $('fxname').dataset.t='p_'+id;$('fxdesc').dataset.t='pd_'+id;$('fxname').textContent=T[L]['p_'+id];$('fxdesc').textContent=T[L]['pd_'+id]}
+ // язык мог смениться — синхронизируем подписи (в том числе на кнопках)
+ if(chips.firstChild.textContent!==T[L]['p_'+IDS[0]])chips.querySelectorAll('.chip').forEach(c=>c.textContent=T[L]['p_'+c.dataset.id]);
+ if($('fxname').textContent!==T[L]['p_'+id]){$('fxname').textContent=T[L]['p_'+id];$('fxdesc').textContent=T[L]['pd_'+id]}
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,220,300);
+ const bg=g.createRadialGradient(110,170,10,110,170,190);bg.addColorStop(0,'#161a33');bg.addColorStop(1,'#090b12');g.fillStyle=bg;g.fillRect(0,0,220,300);
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(CX,FEET+2,56,7,0,0,Math.PI*2);g.fill();
+ g.imageSmoothingEnabled=false;g.drawImage(STEVE,CX-8*SC,FEET-32*SC,16*SC,32*SC);
+ if(on)draw(id,performance.now()/1000,$('fxc').value,+$('fxa').value/100,$('fxr').checked,$('fxm').checked);
+ else{g.fillStyle='rgba(255,255,255,.35)';g.font='12px sans-serif';g.textAlign='center';g.fillText('OFF',110,16)}
+}
+frame();
+})();
+</script>
+</body></html>

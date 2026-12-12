@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1, "id": "aimassist", "version": "1.0", "name": "Aim Assist", "authors": ["Espada_Usdt"],
+  "description": "Круг автонаводки, автототем и менеджер инвентаря",
+  "environment": "client",
+  "entrypoints": { "client": ["aimassist.AimAssistMod"] },
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}

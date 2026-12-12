@@ -1,0 +1,69 @@
+{
+  "name": "espada-loader",
+  "productName": "Espada",
+  "version": "1.0.0",
+  "description": "Espada",
+  "author": "Espada_Usdt",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "predist": "node -e \"if(!require('fs').existsSync('mod/aimassist-1.21.11.jar')){console.error('Нет launcher/mod/aimassist-1.21.11.jar - сначала соберите мод (build-all)');process.exit(1)}\"",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "^3.18.2",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "dev.espada.loader",
+    "productName": "Espada",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "icon.png",
+      "icon.ico",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "mod",
+        "to": "mod",
+        "filter": [
+          "*.jar"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "icon.png",
+      "category": "Game"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "artifactName": "Espada-Setup-${version}.${ext}",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "espdaclaude",
+        "repo": "Espada"
+      }
+    ]
+  }
+}

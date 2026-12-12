@@ -1,0 +1,26 @@
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+contextBridge.exposeInMainWorld('api', {
+  skinSave: b => ipcRenderer.invoke('skinSave', b),
+  skinGet: () => ipcRenderer.invoke('skinGet'),
+  skinClear: () => ipcRenderer.invoke('skinClear'),
+  capeList: () => ipcRenderer.invoke('capeList'),
+  capeAdd: (n, b) => ipcRenderer.invoke('capeAdd', n, b),
+  capeDel: id => ipcRenderer.invoke('capeDel', id),
+  pathOf: f => webUtils.getPathForFile(f),
+  packsList: () => ipcRenderer.invoke('packsList'),
+  packAdd: p => ipcRenderer.invoke('packAdd', p),
+  packToggle: (n, on) => ipcRenderer.invoke('packToggle', n, on),
+  packDel: n => ipcRenderer.invoke('packDel', n),
+  packsOpen: () => ipcRenderer.invoke('packsOpen'),
+  win: a => ipcRenderer.invoke('win', a),
+  init: () => ipcRenderer.invoke('init'),
+  save: s => ipcRenderer.invoke('save', s),
+  botcfg: o => ipcRenderer.invoke('botcfg', o),
+  shortcut: add => ipcRenderer.invoke('shortcut', add),
+  play: o => ipcRenderer.invoke('play', o),
+  updInstall: () => ipcRenderer.invoke('updInstall'),
+  updCheck: () => ipcRenderer.invoke('updCheck'),
+  appInfo: () => ipcRenderer.invoke('appInfo'),
+  whatsNew: () => ipcRenderer.invoke('whatsNew'),
+  on: (ch, fn) => ipcRenderer.on(ch, (_, d) => fn(d))
+});

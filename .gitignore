@@ -1,0 +1,7 @@
+node_modules/
+launcher/dist/
+mod/build/
+mod/.gradle/
+.gradle/
+launcher/mod/*.jar
+*.log
