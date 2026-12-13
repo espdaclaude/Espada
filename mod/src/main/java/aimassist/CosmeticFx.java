@@ -150,7 +150,7 @@ public class CosmeticFx {
             case "wings" -> wings(m, v, f, t, p.isCrouching());
             case "cape" -> cape(m, v, f, t, p.isCrouching());
             case "halo" -> halo(m, v, f, t);
-            case "hat" -> hat(m, v, f, t);
+            case "hat" -> hat(m, v, f, t, p, pt);
             default -> { }
         }
         matrices.popPose();
@@ -231,30 +231,90 @@ public class CosmeticFx {
         return new float[]{a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k};
     }
 
-    private static void hat(Matrix4fc m, BufferBuilder v, double[] f, double t) {
+    // Форма и кольца шляпы совпадают с лаунчером (index.html: const HAT / hatUp / hatRow). Менять только вместе.
+    private static final double HAT_R = 0.66, HAT_EDGE_Y = 1.855, HAT_H = 0.27, HAT_DROOP = 0.035, HAT_PIVOT = 1.4;
+    /** Границы колец по доле радиуса и тон каждого кольца: 0 — тёмная основа, 1 — светлое кольцо. */
+    private static final double[] HAT_S = {0, 0.12, 0.22, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92, 0.965, 1};
+    private static final double[] HAT_B = {0, 0.10, 0.45, 0.95, 0.60, 0.12, 0.45, 0.90, 0.40, 0.06, 0.85};
+
+    /** Высота профиля над краем полей на доле радиуса s: конус с вогнутым склоном и провисающим краем. */
+    private static double hatUp(double s) {
+        double d = Math.max(0, (s - 0.82) / 0.18);
+        return HAT_H * Math.pow(1 - s, 1.2) - HAT_DROOP * d * d;
+    }
+
+    /** Волна света: гребень идёт от макушки к краю (o — сдвиг второго, слабого гребня). */
+    private static double hatWave(double s, double t, double swp, double o) {
+        double d = s - ((t * swp + o) % 1);
+        d -= Math.round(d);
+        return Math.exp(-(d / 0.1) * (d / 0.1));
+    }
+
+    /** Цвет {r, g, b, a} кольца на доле радиуса s: палитра шляпы с переливом и волной на тёмной основе. */
+    private static float[] hatCol(List<float[]> pal, float[] wv, double spread, double spd, double swp, double al, double dk,
+                                  double s, double tone, double t) {
+        double u = ((s * spread - t * spd) % 1 + 1) % 1 * pal.size();
+        int i0 = (int) Math.floor(u);
+        float[] ring = mix(pal.get(i0 % pal.size()), pal.get((i0 + 1) % pal.size()), (float) (u - i0));
+        double crest = Math.min(1, hatWave(s, t, swp, 0) + 0.45 * hatWave(s, t, swp, 0.5));
+        float[] base = {(float) (ring[0] * dk), (float) (ring[1] * dk), (float) (ring[2] * dk)};
+        float[] c = mix(mix(base, ring, (float) Math.min(1, tone + 0.35 * crest)), wv, (float) (0.55 * crest));
+        return new float[]{c[0], c[1], c[2], (float) Math.min(0.98, al + 0.08 * crest)};
+    }
+
+    /** Точка шляпы в мире с учётом наклона головы: поворот вокруг шеи (HAT_PIVOT) на pitch (cp = cos, sp = sin; вниз — плюс). */
+    private static float[] ht(double[] fh, double back, double right, double y, double cp, double sp) {
+        double fwd = -back, up = y - HAT_PIVOT;
+        double up2 = up * cp - fwd * sp, fwd2 = fwd * cp + up * sp;
+        return pt(fh, -fwd2, right, HAT_PIVOT + up2);
+    }
+
+    private static void hat(Matrix4fc m, BufferBuilder v, double[] f, double t, Player p, float partial) {
         List<float[]> pal = new ArrayList<>();
         if (params.has("pal") && params.get("pal").isJsonArray())
             for (JsonElement e : params.getAsJsonArray("pal")) pal.add(rgb(e, new float[]{1, 1, 1}));
         if (pal.isEmpty()) pal.add(new float[]{1, 1, 1});
         float[] wv = rgb(params.get("wv"), new float[]{1, 1, 1});
-        double spread = num(params, "spread", 1), spd = num(params, "spd", 0.07), swp = num(params, "swp", 0.3), al = num(params, "al", 0.6);
-        int n = (int) Math.max(8, Math.min(48, num(params, "segments", 24))), rows = 6;
-        double rBase = 0.46, yBase = 1.93, yTop = 2.2;
-        for (int j = 0; j < rows; j++) {
-            double s0 = (double) j / rows, s1 = (double) (j + 1) / rows, sm = (s0 + s1) / 2;
-            double u = ((sm * spread - t * spd) % 1 + 1) % 1 * pal.size();
-            int i0 = (int) Math.floor(u);
-            float[] col = mix(pal.get(i0 % pal.size()), pal.get((i0 + 1) % pal.size()), (float) (u - i0));
-            double d = sm - ((t * swp) % 1); d -= Math.round(d);
-            double crest = Math.exp(-(d / 0.1) * (d / 0.1));
-            col = mix(col, wv, (float) (0.72 * Math.min(1, crest)));
-            float a = (float) Math.min(0.96, al + 0.32 * crest);
+        double spread = num(params, "spread", 1), spd = num(params, "spd", 0.07), swp = num(params, "swp", 0.3);
+        double al = num(params, "al", 0.92), dk = num(params, "dk", 0.2);
+        int n = (int) Math.max(8, Math.min(48, num(params, "segments", 20)));
+
+        // шляпа сидит на голове: поворачивается вместе с ней и наклоняется, когда игрок смотрит вниз/вверх
+        double hy = Math.toRadians(Mth.rotLerp(partial, p.yHeadRotO, p.yHeadRot));
+        double[] fh = {f[0], f[1], f[2], Math.sin(hy), -Math.cos(hy), -Math.cos(hy), -Math.sin(hy)};
+        double pitch = Math.toRadians(Math.max(-90, Math.min(90, p.getXRot())));
+        double cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+        for (int j = 0; j < HAT_S.length - 1; j++) {
+            double s0 = HAT_S[j], s1 = HAT_S[j + 1];
+            float[] c = hatCol(pal, wv, spread, spd, swp, al, dk, (s0 + s1) / 2, HAT_B[j], t);
+            double r0 = HAT_R * s0, r1 = HAT_R * s1;
+            double y0 = HAT_EDGE_Y + hatUp(s0), y1 = HAT_EDGE_Y + hatUp(s1);
             for (int i = 0; i < n; i++) {
                 double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
-                double r0 = s0 * rBase, r1 = s1 * rBase, y0 = yTop - s0 * (yTop - yBase), y1 = yTop - s1 * (yTop - yBase);
-                quad(m, v, pt(f, Math.cos(a0) * r0, Math.sin(a0) * r0, y0), pt(f, Math.cos(a0) * r1, Math.sin(a0) * r1, y1),
-                    pt(f, Math.cos(a1) * r1, Math.sin(a1) * r1, y1), pt(f, Math.cos(a1) * r0, Math.sin(a1) * r0, y0),
-                    col[0], col[1], col[2], a);
+                float sh = i % 2 == 0 ? 1f : 0.88f;   // чередование граней — «гранёный» вид
+                quad(m, v,
+                    ht(fh, Math.cos(a0) * r0, Math.sin(a0) * r0, y0, cp, sp), ht(fh, Math.cos(a0) * r1, Math.sin(a0) * r1, y1, cp, sp),
+                    ht(fh, Math.cos(a1) * r1, Math.sin(a1) * r1, y1, cp, sp), ht(fh, Math.cos(a1) * r0, Math.sin(a1) * r0, y0, cp, sp),
+                    c[0] * sh, c[1] * sh, c[2] * sh, c[3]);
+            }
+        }
+
+        // шарик на макушке: вытянутый эллипсоид
+        float[] kc = mix(hatCol(pal, wv, spread, spd, swp, al, dk, 0.02, 1.0, t), new float[]{1, 1, 1}, 0.3f);
+        double ky = HAT_EDGE_Y + hatUp(0) + 0.03, kr = 0.05, kv = 0.065;
+        int slices = 8, stacks = 4;
+        for (int k = 0; k < stacks; k++) {
+            double l0 = -Math.PI / 2 + Math.PI * k / stacks, l1 = -Math.PI / 2 + Math.PI * (k + 1) / stacks;
+            float sh = 0.8f + 0.2f * (float) (k + 1) / stacks;   // низ темнее, верх светлее
+            for (int i = 0; i < slices; i++) {
+                double a0 = Math.PI * 2 * i / slices, a1 = Math.PI * 2 * (i + 1) / slices;
+                quad(m, v,
+                    ht(fh, Math.cos(a0) * Math.cos(l0) * kr, Math.sin(a0) * Math.cos(l0) * kr, ky + Math.sin(l0) * kv, cp, sp),
+                    ht(fh, Math.cos(a0) * Math.cos(l1) * kr, Math.sin(a0) * Math.cos(l1) * kr, ky + Math.sin(l1) * kv, cp, sp),
+                    ht(fh, Math.cos(a1) * Math.cos(l1) * kr, Math.sin(a1) * Math.cos(l1) * kr, ky + Math.sin(l1) * kv, cp, sp),
+                    ht(fh, Math.cos(a1) * Math.cos(l0) * kr, Math.sin(a1) * Math.cos(l0) * kr, ky + Math.sin(l0) * kv, cp, sp),
+                    kc[0] * sh, kc[1] * sh, kc[2] * sh, 1f);
             }
         }
     }

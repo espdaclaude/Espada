@@ -15,7 +15,7 @@ import java.util.function.DoubleConsumer;
 public class MenuScreen extends Screen {
     private final Screen parent;
     private static int tab = 0;
-    private static final String[] TABS = {"Наводка", "Триггербот", "Подсветка", "Автототем", "Инвентарь", "Узор", "Интерфейс"};
+    private static final String[] TABS = {"Наводка", "Триггербот", "Автототем", "Инвентарь", "Узор", "Интерфейс"};
 
     public MenuScreen(Screen parent) {
         super(Component.literal("Espada"));
@@ -71,12 +71,7 @@ public class MenuScreen extends Screen {
         }
         return new float[]{h, max == 0 ? 0 : d / max};
     }
-    private float hue, sat, fhue, fsat;
-
-    private void applyColor() {
-        int rgb = Mth.hsvToRgb(hue / 360f, sat, 1f) & 0xFFFFFF;
-        Aim.cfg.hitColor = String.format("#%06x", rgb);
-    }
+    private float fhue, fsat;
 
     private void applyFxColor() {
         int rgb = Mth.hsvToRgb(fhue / 360f, fsat, 1f) & 0xFFFFFF;
@@ -111,23 +106,20 @@ public class MenuScreen extends Screen {
             }
             case 1 -> {
                 addRenderableWidget(toggle(cx, y, cw, "Триггербот", () -> c.trigger, v -> c.trigger = v)); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Готовность удара", 50, 100, 1, c.triggerCooldown * 100, "%", v -> c.triggerCooldown = v / 100)); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Дальность удара", 1, 5, 0.5, Mth.clamp(c.triggerRange, 1, 5), " бл.", v -> c.triggerRange = v));
+                addRenderableWidget(Button.builder(Component.literal("Режим: " + (Aim.comboMode() ? "Комбо хиты" : "Хиты")), b -> {
+                    c.triggerMode = Aim.comboMode() ? "hits" : "combo";
+                    b.setMessage(Component.literal("Режим: " + (Aim.comboMode() ? "Комбо хиты" : "Хиты")));
+                }).bounds(cx, y, cw, 20).build()); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Готовность (хиты)", 50, 100, 1, c.triggerCooldown * 100, "%", v -> c.triggerCooldown = v / 100)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Готовность (комбо)", 30, 100, 1, c.comboCooldown * 100, "%", v -> c.comboCooldown = v / 100)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Дальность удара", 1, 5, 0.5, Mth.clamp(c.triggerRange, 1, 5), " бл.", v -> c.triggerRange = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Только при зажатой кнопке", () -> c.triggerHold, v -> c.triggerHold = v)); y += 24;
+                addRenderableWidget(Button.builder(Component.literal("Кнопка: " + Aim.MOUSE_BTN[Aim.holdButton()]), b -> {
+                    c.triggerButton = (Aim.holdButton() + 1) % Aim.MOUSE_BTN.length;
+                    b.setMessage(Component.literal("Кнопка: " + Aim.MOUSE_BTN[Aim.holdButton()]));
+                }).bounds(cx, y, cw, 20).build());
             }
             case 2 -> {
-                float[] hs = hueSat(Aim.parseHitRgb());
-                hue = hs[0]; sat = hs[1];
-                addRenderableWidget(toggle(cx, y, cw, "Подсветка удара", () -> c.hitFx, v -> c.hitFx = v)); y += 24;
-                addRenderableWidget(Button.builder(Component.literal("Эффект: " + ("rainbow".equals(c.hitMode) ? "Радуга" : "Переливание")), b -> {
-                    c.hitMode = "rainbow".equals(c.hitMode) ? "pulse" : "rainbow";
-                    b.setMessage(Component.literal("Эффект: " + ("rainbow".equals(c.hitMode) ? "Радуга" : "Переливание")));
-                }).bounds(cx, y, cw, 20).build()); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Цвет (оттенок)", 0, 360, 1, hue, "°", v -> { hue = (float) v; applyColor(); })); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Цвет (насыщенность)", 0, 100, 1, sat * 100, "%", v -> { sat = (float) (v / 100); applyColor(); })); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Длительность", 300, 3000, 100, c.hitDuration, " мс", v -> c.hitDuration = (int) v)); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Яркость", 10, 80, 1, c.hitAlpha * 100, "%", v -> c.hitAlpha = v / 100));
-            }
-            case 3 -> {
                 addRenderableWidget(toggle(cx, y, cw, "Автототем", () -> c.autoTotem, v -> c.autoTotem = v)); y += 24;
                 addRenderableWidget(Button.builder(Component.literal("Режим: " + ("always".equals(c.totemMode) ? "всегда" : "при низком HP")), b -> {
                     c.totemMode = "always".equals(c.totemMode) ? "lowhp" : "always";
@@ -136,7 +128,7 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new Slider(cx, y, cw, "HP не больше", 1, 40, 1, c.totemHp, "", v -> c.totemHp = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.totemDelay, " тик", v -> c.totemDelay = (int) v));
             }
-            case 5 -> {
+            case 4 -> {
                 float[] fs = hueSat(TargetFx.parse(c.fxColor));
                 fhue = fs[0]; fsat = fs[1];
                 addRenderableWidget(toggle(cx, y, cw, "Узор на цели", () -> c.targetFx, v -> c.targetFx = v)); y += 24;
@@ -151,7 +143,7 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new Slider(cx, y, cw, "Яркость", 10, 100, 1, c.fxAlpha * 100, "%", v -> c.fxAlpha = v / 100)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Держится после удара", 1, 60, 1, c.fxHold, " с", v -> c.fxHold = v));
             }
-            case 6 -> {
+            case 5 -> {
                 addRenderableWidget(toggle(cx, y, cw, "Прочность брони (HUD)", () -> c.armorHud, v -> c.armorHud = v)); y += 24;
                 addRenderableWidget(toggle(cx, y, cw, "Компактный чат", () -> c.compactChat, v -> c.compactChat = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Ширина чата", 20, 100, 1, c.chatWidth, "%", v -> c.chatWidth = v)); y += 24;
@@ -162,7 +154,12 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(toggle(cx, y, cw, "Авто-броня", () -> c.autoArmor, v -> c.autoArmor = v)); y += 24;
                 addRenderableWidget(toggle(cx, y, cw, "Лучшее оружие", () -> c.autoWeapon, v -> c.autoWeapon = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Слот оружия", 1, 9, 1, c.weaponSlot, "", v -> c.weaponSlot = (int) v)); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.invDelay, " тик", v -> c.invDelay = (int) v));
+                addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.invDelay, " тик", v -> c.invDelay = (int) v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Кнопки в сундуке (С / Л / Ф)", () -> c.chestButtons, v -> c.chestButtons = v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Пауза кнопок сундука", 1, 10, 1, c.chestDelay, " тик", v -> c.chestDelay = (int) v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Яблок (кнопка Л)", 0, 64, 1, c.chestApples, "", v -> c.chestApples = (int) v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Перлов (кнопка Л)", 0, 64, 1, c.chestPearls, "", v -> c.chestPearls = (int) v)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Зелий (0 — все)", 0, 36, 1, c.chestPotions, "", v -> c.chestPotions = (int) v));
             }
         }
     }

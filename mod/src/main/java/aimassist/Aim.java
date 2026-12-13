@@ -19,6 +19,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import org.lwjgl.glfw.GLFW;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -38,15 +40,21 @@ public class Aim {
         boolean armorHud = true;
         boolean compactChat = true; double chatWidth = 55, chatHeight = 45, chatScale = 85;  // проценты от слайдеров игры
         // триггербот: сам бьёт, когда прицел наведён на игрока
-        boolean trigger = false; double triggerCooldown = 0.92; double triggerRange = 5.0;  // дальность триггербота, блоки (1–5)
-        // подсветка удара
+        boolean trigger = false; double triggerRange = 5.0;  // дальность триггербота, блоки (1–5)
+        // режимы триггербота: "hits" — обычные удары на полной зарядке, "combo" — комбо-хиты: бьёт, как только у цели кончились кадры неуязвимости
+        String triggerMode = "hits";
+        // триггербот только при зажатой кнопке мыши (GLFW: 0 ЛКМ, 1 ПКМ, 2 колесо, 3 боковая «4», 4 боковая «5»)
+        boolean triggerHold = false; int triggerButton = 3;
+        double triggerCooldown = 1.0;  // «Хиты»: готовность удара; 1.0 = полный урон и крит (0.9 — порог крита, ниже урон режется)
+        double comboCooldown = 0.8;    // «Комбо»: мин. готовность удара; у меча к концу кадров неуязвимости (10 тиков) она ≈ 0.8
         // узор на цели (визуальные эффекты)
         boolean targetFx = true; String fxPattern = "radar"; String fxColor = "#8f9bff"; double fxAlpha = 0.9; boolean fxRainbow = false; boolean fxMulti = true; double fxHold = 15;  // сколько секунд эмблема держится после удара
-        boolean hitFx = true; String hitColor = "#ff3d6e"; String hitMode = "pulse"; int hitDuration = 1200; double hitAlpha = 0.35;
         // автототем
         boolean autoTotem = true; String totemMode = "always"; double totemHp = 10; int totemDelay = 3;
         // менеджер инвентаря
         boolean autoArmor = true, autoWeapon = true; int weaponSlot = 1, invDelay = 5;
+        boolean chestButtons = true; int chestDelay = 1;  // кнопки в сундуке (сложить / лучшее / фасовка) и пауза между действиями, тики
+        int chestApples = 15, chestPearls = 16, chestPotions = 0;  // «Лучшее» добирает до этого числа яблок и перлов; зелий 0 — все
         java.util.Map<String, Integer> layout = new java.util.HashMap<>();
         // серверы, где читы разрешены; в одиночной игре мод работает всегда
         java.util.List<String> allowedServers = new java.util.ArrayList<>();
@@ -97,10 +105,6 @@ public class Aim {
         } catch (Exception ignored) {}
     }
 
-    static int parseHitRgb() {
-        try { return Integer.parseInt(cfg.hitColor.replace("#", "").trim(), 16) & 0xFFFFFF; } catch (Exception e) { return 0xFF3D6E; }
-    }
-
     static String curServer(Minecraft mc) {
         var sd = mc.getCurrentServer();
         return sd == null || sd.ip == null ? null : sd.ip.trim().toLowerCase();
@@ -123,7 +127,7 @@ public class Aim {
     }
     static void toggle() { cfg.enabled = !cfg.enabled; say(cfg.enabled ? "Включено" : "Выключено"); }
     static void status() {
-        say((allowed(Minecraft.getInstance()) ? "" : "§cсервер не в списке, мод выключен§r ") + String.format("наводка: %s, триггер: " + (cfg.trigger ? "вкл" : "выкл") + ", тотем: %s, инвентарь: %s, круг %.0f°, сила %.2f, дистанция %.1f",
+        say((allowed(Minecraft.getInstance()) ? "" : "§cсервер не в списке, мод выключен§r ") + String.format("наводка: %s, триггер: " + (cfg.trigger ? (comboMode() ? "комбо" : "хиты") : "выкл") + ", тотем: %s, инвентарь: %s, круг %.0f°, сила %.2f, дистанция %.1f",
             cfg.enabled ? "вкл" : "выкл", cfg.autoTotem ? "вкл" : "выкл",
             (cfg.autoArmor || cfg.autoWeapon) ? "вкл" : "выкл", cfg.radius, cfg.smooth, cfg.range));
     }
@@ -205,11 +209,29 @@ public class Aim {
         }
     }
 
-    /** Триггербот: игрок в прицеле в пределах triggerRange блоков и кулдаун удара готов — бьёт сам. */
+    static boolean comboMode() { return "combo".equals(cfg.triggerMode); }
+
+    static final String[] MOUSE_BTN = {"ЛКМ", "ПКМ", "Колесо", "Боковая 4", "Боковая 5"};
+    static int holdButton() { return Mth.clamp(cfg.triggerButton, 0, MOUSE_BTN.length - 1); }
+    /** Зажата ли выбранная кнопка мыши. Тик клиента идёт в главном потоке, где контекст окна GLFW текущий. */
+    static boolean holdDown() {
+        long w = GLFW.glfwGetCurrentContext();
+        return w != 0L && GLFW.glfwGetMouseButton(w, holdButton()) == GLFW.GLFW_PRESS;
+    }
+
+    /**
+     * Триггербот: игрок в прицеле в пределах triggerRange блоков — бьёт сам. Время удара зависит от режима:
+     * «Хиты» — ждёт готовности triggerCooldown (по умолчанию 100%: полный урон и крит);
+     * «Комбо» — бьёт сразу, как у цели закончились кадры неуязвимости (hurtTime == 0, это 10 тиков после её удара)
+     * и готовность выше comboCooldown. Так удары идут чаще кулдауна оружия и цель не выходит из комбо,
+     * а удар не пропадает впустую внутри кадров неуязвимости.
+     */
     static void trigger(Minecraft mc) {
         if (!cfg.trigger) return;
+        if (cfg.triggerHold && !holdDown()) return;   // режим «по удержанию»: без зажатой кнопки не бьёт
         LocalPlayer p = mc.player;
-        if (p.getAttackStrengthScale(0f) < Mth.clamp(cfg.triggerCooldown, 0.3, 1.0)) return;
+        boolean combo = comboMode();
+        if (p.getAttackStrengthScale(0f) < Mth.clamp(combo ? cfg.comboCooldown : cfg.triggerCooldown, 0.3, 1.0)) return;
         double reach = Mth.clamp(cfg.triggerRange, 1.0, 5.0);
         Vec3 eye = p.getEyePosition(), end = eye.add(p.getViewVector(1f).scale(reach));
         Player best = null;
@@ -222,6 +244,7 @@ public class Aim {
             if (d < bd) { bd = d; best = e; }
         }
         if (best == null) return;
+        if (combo && best.hurtTime > 0) return;   // у цели ещё кадры неуязвимости после прошлого удара — ждём их конца
         mc.gameMode.attack(p, best);
         p.swing(InteractionHand.MAIN_HAND);
     }
@@ -229,6 +252,7 @@ public class Aim {
     static void tick(Minecraft mc) {
         if (mc.player == null || mc.level == null) return;
         target = null;
+        ChestTools.tick(mc);
         if (++t % 20 == 0) pollCfg();
         if (!allowed(mc)) return;
         if (mc.screen == null) {
