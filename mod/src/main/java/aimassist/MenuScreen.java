@@ -111,7 +111,8 @@ public class MenuScreen extends Screen {
             }
             case 1 -> {
                 addRenderableWidget(toggle(cx, y, cw, "Триггербот", () -> c.trigger, v -> c.trigger = v)); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Готовность удара", 50, 100, 1, c.triggerCooldown * 100, "%", v -> c.triggerCooldown = v / 100));
+                addRenderableWidget(new Slider(cx, y, cw, "Готовность удара", 50, 100, 1, c.triggerCooldown * 100, "%", v -> c.triggerCooldown = v / 100)); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Дальность удара", 1, 5, 0.5, Mth.clamp(c.triggerRange, 1, 5), " бл.", v -> c.triggerRange = v));
             }
             case 2 -> {
                 float[] hs = hueSat(Aim.parseHitRgb());

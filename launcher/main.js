@@ -331,6 +331,7 @@ function prepareSkin(mc, on) {
 
 let gameRunning = false;
 
+
 // ---------- косметика: плащи, крылья, шляпы, нимбы ----------
 // Лаунчер кладёт выбор в <игра>/config/espada-cosmetics.json (+ espada-cosmetic.png), мод читает эти файлы при входе в мир.
 const cosFile = v => path.join(instDir(v), 'config', 'espada-cosmetics.json');
@@ -357,11 +358,54 @@ ipcMain.handle('cosmeticsApply', (_, { version, item } = {}) => {
     return { ok: true, running: gameRunning, type: o && o.type };
   } catch (e) { log('Косметика: ' + e.message); return { ok: false, err: e.message }; }
 });
+// ---------- скин по ссылке (для SkinsRestorer на сервере) ----------
+// Лаунчер скачивает PNG по https-ссылке (для предпросмотра) и кладёт ссылку в <игра>/config/espada-skin-url.txt,
+// мод при входе на сервер сам отправляет команду «/skin url <ссылка>», и скин видят все игроки.
+const SKIN_URL_RE = /^https:\/\/[^\s"'\\<>]{4,400}$/;
+const skinUrlFile = v => path.join(instDir(v), 'config', 'espada-skin-url.txt');
+function writeSkinUrl(version, url, slim) {
+  const f = skinUrlFile(version);
+  url = String(url || '').trim();
+  if (!url) { fs.rmSync(f, { force: true }); return false; }
+  if (!SKIN_URL_RE.test(url)) throw new Error('ссылка на скин должна начинаться с https://');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, url + '\n' + (slim ? 'slim' : 'classic') + '\n');
+  return true;
+}
+function fetchPng(url, redirects = 3) {
+  return new Promise((resolve, reject) => {
+    if (!SKIN_URL_RE.test(url)) return reject(new Error('нужна прямая ссылка https:// на PNG'));
+    const req = require('https').get(url, { headers: { 'User-Agent': 'Espada-Launcher' }, timeout: 10000 }, res => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects > 0) {
+        res.resume();
+        let next; try { next = new URL(res.headers.location, url).toString(); } catch { return reject(new Error('неверный редирект')); }
+        return fetchPng(next, redirects - 1).then(resolve, reject);
+      }
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error('сервер ответил ' + res.statusCode)); }
+      const chunks = []; let n = 0;
+      res.on('data', c => { n += c.length; if (n > 1048576) req.destroy(new Error('файл больше 1 МБ')); else chunks.push(c); });
+      res.on('end', () => {
+        const b = Buffer.concat(chunks);
+        if (b.length < 8 || b.readUInt32BE(0) !== 0x89504e47) return reject(new Error('это не PNG'));
+        resolve(b);
+      });
+      res.on('error', reject);
+    });
+    req.on('timeout', () => req.destroy(new Error('время ожидания истекло')));
+    req.on('error', reject);
+  });
+}
+ipcMain.handle('skinFetch', async (_, url) => {
+  try { const b = await fetchPng(String(url || '').trim()); return { ok: true, data: 'data:image/png;base64,' + b.toString('base64') }; }
+  catch (e) { return { ok: false, err: e.message }; }
+});
+
 /** Кнопка «Применить»: кладёт скин в игру сразу и проверяет, что пак реально на месте и включён. */
-ipcMain.handle('skinApply', (_, { version } = {}) => {
+ipcMain.handle('skinApply', (_, { version, skinUrl, skinSlim } = {}) => {
   try {
     if (!VERSIONS.includes(version)) version = VERSIONS[0];
     if (!fs.existsSync(skinFile())) return { ok: false, err: 'скин не выбран' };
+    writeSkinUrl(version, skinUrl, skinSlim);
     if (!prepareSkin(version, true)) return { ok: false, err: 'не удалось создать пак' };
     const gd = instDir(version);
     const png = path.join(gd, 'resourcepacks', 'EspadaSkin', 'assets', 'minecraft', 'textures', 'entity', 'player', 'wide', 'steve.png');
@@ -373,7 +417,7 @@ ipcMain.handle('skinApply', (_, { version } = {}) => {
   } catch (e) { log('Скин: ' + e.message); return { ok: false, err: e.message }; }
 });
 
-ipcMain.handle('play', async (_, { nick, version, ram, cfg, skinOn, cosmetic, ui = {} }) => {
+ipcMain.handle('play', async (_, { nick, version, ram, cfg, skinOn, cosmetic, skinUrl, skinSlim, ui = {} }) => {
   try {
     if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) throw new Error('Ник: 3–16 символов, латиница, цифры, _');
     const id = await prepareFabric(version);
@@ -382,6 +426,7 @@ ipcMain.handle('play', async (_, { nick, version, ram, cfg, skinOn, cosmetic, ui
     try { const n = preparePacks(version); if (n) log('Ресурспаки подключены: ' + n); } catch (e) { log('Ресурспаки: ' + e.message); }
     try { if (prepareSkin(version, !!skinOn)) log('Скин подключён'); } catch (e) { log('Скин: ' + e.message); }
     try { writeCosmetics(version, cosmetic); } catch (e) { log('Косметика: ' + e.message); }
+    try { writeSkinUrl(version, skinUrl, skinSlim); } catch (e) { log('Скин по ссылке: ' + e.message); }
     const javaPath = await prepareJava();
     if (cfg) writeCfg(version, cfg);
     const c = new Client();

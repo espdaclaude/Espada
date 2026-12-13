@@ -24,6 +24,7 @@ public class AimAssistMod implements ClientModInitializer {
     public void onInitializeClient() {
         Aim.loadCfg();
         ClientTickEvents.END_CLIENT_TICK.register(Aim::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(SkinUrl::tick);   // скин по ссылке: /skin url при входе на сервер
         // своё главное меню вместо ванильного (отключается: "customTitle": false в config/aimassist-settings.json)
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (Aim.cfg.customTitle && mc.screen != null && mc.screen.getClass() == TitleScreen.class)
@@ -36,6 +37,7 @@ public class AimAssistMod implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(Aim::applyChat);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(HitFx::render);
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(TargetFx::render);
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(CosmeticFx::render);   // крылья, плащи, нимбы, шляпы из лаунчера
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             HitFx.onAttack(entity);
             TargetFx.onHit(entity);

@@ -248,6 +248,9 @@ button.sec:hover{background:#222637;border-color:rgba(143,155,255,.3)}
   <div id="skview"><div id="sk3d"></div><div id="skdrop"><b data-t="sk_drop">Перетащите PNG-скин сюда</b><small data-t="sk_or">или нажмите «Выбрать файл» · 64×64 или 64×32</small></div></div>
   <div class="skctl">
    <button class="sec" id="skpick" data-t="sk_pick">Выбрать файл</button><input type="file" id="skfile" accept="image/png" hidden>
+   <input id="skurl" type="text" maxlength="400" spellcheck="false" placeholder="https://…/skin.png" style="width:100%">
+   <button class="sec" id="skurlgo" data-t="sk_url_go">Загрузить по ссылке</button>
+   <small class="hint" data-t="sk_url_hint">Вставьте прямую ссылку на PNG-скин (64×64 или 64×32): он появится в просмотре. На сервере со SkinsRestorer лаунчер сам отправит «/skin url …» при входе, и скин увидят все игроки.</small>
    <button class="sec" id="skapply" data-t="sk_apply" style="border-color:rgba(143,155,255,.55);background:#222747">Применить</button>
    <div id="skmsg"></div>
    <label class="chk"><input type="checkbox" id="skon" checked><span data-t="sk_use">Использовать в игре</span></label>
@@ -289,6 +292,7 @@ button.sec:hover{background:#222637;border-color:rgba(143,155,255,.3)}
  <div class="card"><h3 data-t="h_trig">⚡ Триггербот</h3>
   <div class="row" style="margin:0 0 4px;align-items:end"><label class="chk"><input type="checkbox" id="tb"><span data-t="on">Включить</span></label>
    <div class="col"><label><span data-t="trig_cd">Готовность удара</span>: <b id="tcv">92</b>%</label><input id="tc" type="range" min="50" max="100" value="92"></div></div>
+  <div class="row"><div class="col"><label>Дальность удара: <b id="trv">5</b> бл.</label><input id="tr" type="range" min="1" max="5" step="0.5" value="5"></div></div>
   <small class="hint" data-t="trig_hint">Прицел на игроке и удар заряжен — бьёт сам. Выключен по умолчанию.</small></div>
  <div class="card"><h3 data-t="h_hit">✨ Подсветка удара</h3>
   <div class="row" style="margin:0 0 6px;align-items:end"><label class="chk"><input type="checkbox" id="hf" checked><span data-t="on">Включить</span></label>
@@ -371,6 +375,9 @@ let L='ru';
 Object.assign(T.ru,{n_packs:'Ресурспаки',pk_drop:'Перетащите ZIP с ресурспаком сюда',pk_or:'или нажмите «Добавить»',pk_add:'Добавить',pk_open:'Папка',pk_empty:'Пока нет ни одного ресурспака.',pk_bad:'Это не ZIP-архив',pk_hint:'Отметьте галочкой — пак включится при запуске игры. Скин из вкладки «Скин» всегда сверху.'});
 Object.assign(T.en,{n_packs:'Resource packs',pk_drop:'Drop a resource pack ZIP here',pk_or:'or press “Add”',pk_add:'Add',pk_open:'Folder',pk_empty:'No resource packs yet.',pk_bad:'Not a ZIP archive',pk_hint:'Tick a pack to enable it on game launch. The skin from the Skin tab is always on top.'});
 Object.assign(T.uk,{n_packs:'Ресурспаки',pk_drop:'Перетягніть ZIP з ресурспаком сюди',pk_or:'або натисніть «Додати»',pk_add:'Додати',pk_open:'Папка',pk_empty:'Ресурспаків ще немає.',pk_bad:'Це не ZIP-архів',pk_hint:'Позначте галочкою — пак увімкнеться під час запуску гри. Скін із вкладки «Скін» завжди зверху.'});
+Object.assign(T.ru,{sk_url_go:'Загрузить по ссылке',sk_url_hint:'Вставьте прямую ссылку на PNG-скин (64×64 или 64×32): он появится в просмотре. На сервере со SkinsRestorer лаунчер сам отправит «/skin url …» при входе, и скин увидят все игроки.',sk_url_bad:'Нужна ссылка вида https://…',sk_url_load:'Загрузка…',sk_url_ok:'✓ Скин загружен по ссылке. Нажмите «Применить» или «Играть»',sk_url_fail:'✗ Не удалось загрузить скин'});
+Object.assign(T.en,{sk_url_go:'Load from link',sk_url_hint:'Paste a direct link to a PNG skin (64×64 or 64×32): it shows in the viewer. On a server with SkinsRestorer the launcher sends “/skin url …” on join, so everyone sees the skin.',sk_url_bad:'A link like https://… is required',sk_url_load:'Loading…',sk_url_ok:'✓ Skin loaded from the link. Press Apply or Play',sk_url_fail:'✗ Could not load the skin'});
+Object.assign(T.uk,{sk_url_go:'Завантажити за посиланням',sk_url_hint:'Вставте пряме посилання на PNG-скін (64×64 або 64×32): він з’явиться у перегляді. На сервері зі SkinsRestorer лаунчер сам надішле «/skin url …» під час входу, і скін побачать усі гравці.',sk_url_bad:'Потрібне посилання виду https://…',sk_url_load:'Завантаження…',sk_url_ok:'✓ Скін завантажено за посиланням. Натисніть «Застосувати» або «Грати»',sk_url_fail:'✗ Не вдалося завантажити скін'});
 Object.assign(T.ru,{cp_hat:'шляпа',cp_mine:'Мои',cp_up:'⬆ Загрузить',cp_bad:'Нужен PNG плаща: 64×32 (или 22×17)',cp_btn:'Плащ',cp_title:'Плащи',cp_norm:'Обычные (7)',cp_anim:'Анимированные (27)',cp_none:'Без плаща',cp_w:'крылья',cp_h:'нимб',cp_hint:'Выбор передаётся в игру при запуске и по кнопке «Применить». Нужен мод Espada с поддержкой косметики.',cp_apply:'Применить в игре',cp_ap_ok:'✓ Выбрано для игры',cp_ap_run:'✓ Выбрано. Перезайдите в игру',cp_ap_fail:'✗ Не удалось применить',cp_ap_none:'✓ Косметика снята'});
 Object.assign(T.en,{cp_hat:'hat',cp_mine:'Mine',cp_up:'⬆ Upload',cp_bad:'Cape PNG required: 64×32 (or 22×17)',cp_btn:'Cape',cp_title:'Capes',cp_norm:'Regular (7)',cp_anim:'Animated (27)',cp_none:'No cape',cp_w:'wings',cp_h:'halo',cp_hint:'Your choice is sent to the game on launch and on Apply. Requires the Espada mod with cosmetics support.',cp_apply:'Apply in game',cp_ap_ok:'✓ Selected for the game',cp_ap_run:'✓ Selected. Rejoin the game',cp_ap_fail:'✗ Could not apply',cp_ap_none:'✓ Cosmetics removed'});
 Object.assign(T.uk,{cp_hat:'капелюх',cp_mine:'Мої',cp_up:'⬆ Завантажити',cp_bad:'Потрібен PNG плаща: 64×32 (або 22×17)',cp_btn:'Плащ',cp_title:'Плащі',cp_norm:'Звичайні (7)',cp_anim:'Анімовані (27)',cp_none:'Без плаща',cp_w:'крила',cp_h:'німб',cp_hint:'Вибір передається в гру під час запуску та за кнопкою «Застосувати». Потрібен мод Espada з підтримкою косметики.',cp_apply:'Застосувати в грі',cp_ap_ok:'✓ Обрано для гри',cp_ap_run:'✓ Обрано. Перезайдіть у гру',cp_ap_fail:'✗ Не вдалося застосувати',cp_ap_none:'✓ Косметику знято'});
@@ -407,14 +414,14 @@ $('anim').onchange=()=>{sync();api.save(cur())};
 /* ---------- настройки ---------- */
 const cfg=()=>{const layout={};$('lay').value.split('\n').forEach(l=>{const [k,v]=l.split('=').map(x=>x.trim());if(k&&+v>=1&&+v<=9)layout[k]=+v});
  return{enabled:$('en').checked,showCircle:$('sc').checked,onlyOnAttack:$('oa').checked,radius:+$('rad').value,smooth:+$('sm').value/100,range:+$('rg').value,
- trigger:$('tb').checked,triggerCooldown:+$('tc').value/100,
+ trigger:$('tb').checked,triggerCooldown:+$('tc').value/100,triggerRange:+$('tr').value,
  targetFx:$('fxon').checked,fxPattern:$('fxp').value,fxColor:$('fxc').value,fxAlpha:+$('fxa').value/100,fxRainbow:$('fxr').checked,fxMulti:$('fxm').checked,fxHold:+$('fxh').value,
   hitFx:$('hf').checked,hitColor:$('hc').value,hitMode:$('hm').value,hitDuration:+$('hd').value,hitAlpha:+$('ha').value/100,
  autoTotem:$('at').checked,totemMode:$('atm').value,totemHp:+$('athp').value,totemDelay:+$('atd').value,
  armorHud:$('ah').checked,compactChat:$('cc').checked,chatWidth:+$('cw').value,chatHeight:+$('ch').value,chatScale:+$('cs').value,
  autoArmor:$('aa').checked,autoWeapon:$('aw').checked,weaponSlot:+$('ws').value,invDelay:+$('idl').value,layout}};
-var capeSel='';const cur=()=>({nick:$('nick').value.trim(),version:$('ver').value,ram:+$('ram').value,lang:L,ui:{en:$('en').checked,sc:$('sc').checked,oa:$('oa').checked,rad:$('rad').value,sm:$('sm').value,rg:$('rg').value,tb:$('tb').checked,tc:$('tc').value,fxon:$('fxon').checked,fxr:$('fxr').checked,fxm:$('fxm').checked,fxh:$('fxh').value,fxc:$('fxc').value,fxa:$('fxa').value,fxp:$('fxp').value,hf:$('hf').checked,hc:$('hc').value,hm:$('hm').value,hd:$('hd').value,ha:$('ha').value,skon:$('skon').checked,skslim:$('skslim').checked,skover:$('skover').checked,skauto:$('skauto').checked,at:$('at').checked,atm:$('atm').value,athp:$('athp').value,atd:$('atd').value,ah:$('ah').checked,cc:$('cc').checked,cw:$('cw').value,ch:$('ch').value,cs:$('cs').value,aa:$('aa').checked,aw:$('aw').checked,ws:$('ws').value,idl:$('idl').value,lay:$('lay').value,anim:$('anim').checked,pf_sodium:$('pf_sodium').checked,pf_lithium:$('pf_lithium').checked,pf_ferrite:$('pf_ferrite').checked,pf_ifast:$('pf_ifast').checked,pf_cull:$('pf_cull').checked,capeId:capeSel}});
-const sliders=()=>{[['rad','rv'],['sm','sv'],['rg','dv'],['tc','tcv'],['hd','hdv'],['ha','hav'],['fxa','fxav'],['fxh','fxhv'],['cw','cwv'],['ch','chv'],['cs','csv']].forEach(([i,o])=>$(o).textContent=$(i).value)};
+var capeSel='';const cur=()=>({nick:$('nick').value.trim(),version:$('ver').value,ram:+$('ram').value,lang:L,ui:{en:$('en').checked,sc:$('sc').checked,oa:$('oa').checked,rad:$('rad').value,sm:$('sm').value,rg:$('rg').value,tb:$('tb').checked,tc:$('tc').value,tr:$('tr').value,fxon:$('fxon').checked,fxr:$('fxr').checked,fxm:$('fxm').checked,fxh:$('fxh').value,fxc:$('fxc').value,fxa:$('fxa').value,fxp:$('fxp').value,hf:$('hf').checked,hc:$('hc').value,hm:$('hm').value,hd:$('hd').value,ha:$('ha').value,skon:$('skon').checked,skurl:$('skurl').value.trim(),skslim:$('skslim').checked,skover:$('skover').checked,skauto:$('skauto').checked,at:$('at').checked,atm:$('atm').value,athp:$('athp').value,atd:$('atd').value,ah:$('ah').checked,cc:$('cc').checked,cw:$('cw').value,ch:$('ch').value,cs:$('cs').value,aa:$('aa').checked,aw:$('aw').checked,ws:$('ws').value,idl:$('idl').value,lay:$('lay').value,anim:$('anim').checked,pf_sodium:$('pf_sodium').checked,pf_lithium:$('pf_lithium').checked,pf_ferrite:$('pf_ferrite').checked,pf_ifast:$('pf_ifast').checked,pf_cull:$('pf_cull').checked,capeId:capeSel}});
+const sliders=()=>{[['rad','rv'],['sm','sv'],['rg','dv'],['tc','tcv'],['tr','trv'],['hd','hdv'],['ha','hav'],['fxa','fxav'],['fxh','fxhv'],['cw','cwv'],['ch','chv'],['cs','csv']].forEach(([i,o])=>$(o).textContent=$(i).value)};
 function head(){const n=$('nick').value.trim()||'Player';$('hnick').textContent=n;$('ava').textContent=n[0].toUpperCase();
  $('bver').textContent=$('dver').textContent=$('ver').value;$('dram').textContent=$('ram').value+' GB';$('ramv').textContent=$('ram').value}
 (async()=>{
@@ -440,12 +447,12 @@ function head(){const n=$('nick').value.trim()||'Player';$('hnick').textContent=
 })();
 async function shortcut(add){$('modal').classList.remove('show');const ok=await api.shortcut(add);if(add)log(ok?'🎯 OK: shortcut':'Shortcut: error')}
 $('mYes').onclick=()=>shortcut(true);$('mNo').onclick=()=>shortcut(false);$('lnk').onclick=()=>shortcut(true);
-[['rad','rv'],['sm','sv'],['rg','dv'],['tc','tcv'],['hd','hdv'],['ha','hav'],['cw','cwv'],['ch','chv'],['cs','csv']].forEach(([i,o])=>{$(i).oninput=()=>$(o).textContent=$(i).value});
+[['rad','rv'],['sm','sv'],['rg','dv'],['tc','tcv'],['tr','trv'],['hd','hdv'],['ha','hav'],['cw','cwv'],['ch','chv'],['cs','csv']].forEach(([i,o])=>{$(i).oninput=()=>$(o).textContent=$(i).value});
 $('ram').oninput=head;$('nick').oninput=head;$('ver').onchange=head;
 $('apply').onclick=async()=>{api.save(cur());await api.botcfg({version:$('ver').value,cfg:cfg()});log('⚙ OK')};
 $('play').onclick=async()=>{
  go('home');$('play').disabled=true;$('playTxt').textContent=T[L].starting;api.save(cur());
- const r=await api.play({...cur(),cfg:cfg(),skinOn:$('skon').checked,cosmetic:cosmeticPayload()});
+ const r=await api.play({...cur(),cfg:cfg(),skinOn:$('skon').checked,skinUrl:$('skurl').value.trim(),skinSlim:$('skslim').checked,cosmetic:cosmeticPayload()});
  if(!r.ok){$('play').disabled=false;$('playTxt').textContent=T[L].play}
  else{$('playTxt').textContent=T[L].running;gameRun=true;sync()}
 };
@@ -455,8 +462,10 @@ const SK={img:null,rx:-12,ry:-28,zoom:1,k:1,drag:null,s:10};
 let skMsgT=0;
 const skMsg=(t,k)=>{const m=$('skmsg');clearTimeout(skMsgT);m.textContent=t||'';m.className=k||'';if(t&&k)skMsgT=setTimeout(()=>{m.textContent='';m.className=''},6000)};
 function skMirror(x,c,sx,sy,w,h,dx,dy){const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,sx,sy,w,h,0,0,w,h);x.save();x.translate(dx+w,dy);x.scale(-1,1);x.drawImage(t,0,0);x.restore()}
-function skNormalize(im){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0);
- if(im.height===32){skMirror(x,c,0,16,16,16,16,48);skMirror(x,c,40,16,16,16,32,48)}return c}
+/** Допустимы 64×64 и 64×32, а также HD-кратные размеры (128×128, 256×256, 128×64…): они уменьшаются до 64. */
+function skSizeOk(im){const w=im.width,h=im.height;return w>=64&&w<=2048&&w%64===0&&(h===w||h*2===w)}
+function skNormalize(im){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const leg=im.height*2===im.width;x.drawImage(im,0,0,64,leg?32:64);
+ if(leg){skMirror(x,c,0,16,16,16,16,48);skMirror(x,c,40,16,16,16,32,48)}return c}
 function faceURL(c,x,y,w,h){const S=12,t=document.createElement('canvas');t.width=w*S;t.height=h*S;const g=t.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,x,y,w,h,0,0,w*S,h*S);return t.toDataURL()}
 function skBox(c,u,v,w,h,d,g){const s=SK.s,el=document.createElement('div');el.className='bx';
  const W=(w+2*g)*s,H=(h+2*g)*s,D=(d+2*g)*s;
@@ -496,14 +505,14 @@ const skB64=c=>c.toDataURL('image/png').split(',')[1];
 /** Сохраняет скин и оба варианта рук (для моделей wide и slim, игра выбирает по нику). */
 function skSaveAll(){const c=SK.img,slim=skIsSlim(c);
  return api.skinSave(skB64(c),skB64(slim?skConv(c,false):c),skB64(slim?c:skConv(c,true)))}
-function skFromURL(url,save){const im=new Image();im.onload=()=>{
-  if(im.width!==64||(im.height!==64&&im.height!==32)){skMsg(T[L].sk_bad);return}
-  skMsg('');SK.img=skNormalize(im);$('skdrop').style.display='none';
+function skFromURL(url,save,okMsg){const im=new Image();im.onload=()=>{
+  if(!skSizeOk(im)){skMsg(T[L].sk_bad+' ('+im.width+'×'+im.height+')','err');return}
+  skMsg(okMsg||'',okMsg?'ok':'');SK.img=skNormalize(im);$('skdrop').style.display='none';
   $('skslim').checked=skIsSlim(SK.img);skBuild();   // тип рук определяется по самому скину
   skSaveAll();
   skRun(document.getElementById('p-skin').classList.contains('on'))};
  im.onerror=()=>skMsg(T[L].sk_bad);im.src=url}
-function skFile(f){if(!f)return;if(f.type!=='image/png'){skMsg(T[L].sk_bad);return}const r=new FileReader();r.onload=()=>skFromURL(r.result,true);r.readAsDataURL(f)}
+function skFile(f){if(!f)return;if(f.type!=='image/png'&&!/\.png$/i.test(f.name||'')){skMsg(T[L].sk_bad+' ('+(f.name||'?')+')','err');return}const r=new FileReader();r.onload=()=>skFromURL(r.result,true);r.readAsDataURL(f)}
 const skv=$('skview');
 $('skpick').onclick=()=>$('skfile').click();$('skfile').onchange=e=>{skFile(e.target.files[0]);e.target.value=''};
 ['dragenter','dragover'].forEach(n=>skv.addEventListener(n,e=>{e.preventDefault();skv.classList.add('drag')}));
@@ -520,13 +529,26 @@ $('skapply').onclick=async()=>{
  if(!SK.img){skMsg(T[L].sk_noskin,'err');return}
  const b=$('skapply');b.disabled=true;
  try{$('skon').checked=true;api.save(cur());await skSaveAll();
-  const r=await api.skinApply({version:$('ver').value});
+  const r=await api.skinApply({version:$('ver').value,skinUrl:$('skurl').value.trim(),skinSlim:$('skslim').checked});
   if(r&&r.ok)skMsg(r.running?T[L].sk_ok_run:T[L].sk_ok,'ok');
   else skMsg(T[L].sk_fail+(r&&r.err?': '+r.err:''),'err')}
  catch(e){skMsg(T[L].sk_fail+': '+(e&&e.message||e),'err')}
  b.disabled=false};
 $('skreset').onclick=()=>{SK.rx=-12;SK.ry=-28;SK.zoom=1;skApply()};
-$('skdel').onclick=()=>{SK.img=null;skBuild();$('skdrop').style.display=capeSel?'none':'flex';skRun(document.getElementById('p-skin').classList.contains('on'));api.skinClear()};
+$('skurlgo').onclick=async()=>{
+ const u=$('skurl').value.trim();
+ if(!/^https:\/\/[^\s"'<>]{4,400}$/.test(u)){skMsg(T[L].sk_url_bad,'err');return}
+ const b=$('skurlgo');b.disabled=true;skMsg(T[L].sk_url_load);
+ try{const r=await api.skinFetch(u);
+  if(!r||!r.ok){skMsg(T[L].sk_url_fail+(r&&r.err?': '+r.err:''),'err')}
+  else{const im=new Image();
+   im.onload=()=>{if(!skSizeOk(im)){skMsg(T[L].sk_bad+' ('+im.width+'×'+im.height+')','err');return}
+    skFromURL(r.data,true,T[L].sk_url_ok);api.save(cur())};
+   im.onerror=()=>skMsg(T[L].sk_bad,'err');im.src=r.data}}
+ catch(e){skMsg(T[L].sk_url_fail+': '+(e&&e.message||e),'err')}
+ b.disabled=false};
+$('skurl').onchange=()=>api.save(cur());
+$('skdel').onclick=()=>{$('skurl').value='';api.save(cur());SK.img=null;skBuild();$('skdrop').style.display=capeSel?'none':'flex';skRun(document.getElementById('p-skin').classList.contains('on'));api.skinClear()};
 
 /* ---------- плащи ---------- */
 const h2c=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];

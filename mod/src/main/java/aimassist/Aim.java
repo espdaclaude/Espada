@@ -38,7 +38,7 @@ public class Aim {
         boolean armorHud = true;
         boolean compactChat = true; double chatWidth = 55, chatHeight = 45, chatScale = 85;  // проценты от слайдеров игры
         // триггербот: сам бьёт, когда прицел наведён на игрока
-        boolean trigger = false; double triggerCooldown = 0.92;
+        boolean trigger = false; double triggerCooldown = 0.92; double triggerRange = 5.0;  // дальность триггербота, блоки (1–5)
         // подсветка удара
         // узор на цели (визуальные эффекты)
         boolean targetFx = true; String fxPattern = "radar"; String fxColor = "#8f9bff"; double fxAlpha = 0.9; boolean fxRainbow = false; boolean fxMulti = true; double fxHold = 15;  // сколько секунд эмблема держится после удара
@@ -105,12 +105,8 @@ public class Aim {
         var sd = mc.getCurrentServer();
         return sd == null || sd.ip == null ? null : sd.ip.trim().toLowerCase();
     }
-    /** Мод активен в одиночной игре и только на серверах из белого списка. */
-    static boolean allowed(Minecraft mc) {
-        if (mc.getSingleplayerServer() != null) return true;
-        String ip = curServer(mc);
-        return ip != null && cfg.allowedServers.stream().anyMatch(a -> a.trim().equalsIgnoreCase(ip));
-    }
+    /** Мод работает везде сразу: в одиночной игре и на любом сервере, без белого списка. */
+    static boolean allowed(Minecraft mc) { return true; }
     static void allowCurrent(boolean add) {
         Minecraft mc = Minecraft.getInstance();
         String ip = curServer(mc);
@@ -209,15 +205,24 @@ public class Aim {
         }
     }
 
-    /** Триггербот: прицел на игроке и кулдаун удара готов — бьёт сам. */
+    /** Триггербот: игрок в прицеле в пределах triggerRange блоков и кулдаун удара готов — бьёт сам. */
     static void trigger(Minecraft mc) {
         if (!cfg.trigger) return;
         LocalPlayer p = mc.player;
-        if (!(mc.hitResult instanceof EntityHitResult er)) return;
-        Entity tg = er.getEntity();
-        if (!(tg instanceof Player) || !tg.isAlive() || tg.isSpectator()) return;
         if (p.getAttackStrengthScale(0f) < Mth.clamp(cfg.triggerCooldown, 0.3, 1.0)) return;
-        mc.gameMode.attack(p, tg);
+        double reach = Mth.clamp(cfg.triggerRange, 1.0, 5.0);
+        Vec3 eye = p.getEyePosition(), end = eye.add(p.getViewVector(1f).scale(reach));
+        Player best = null;
+        double bd = Double.MAX_VALUE;
+        for (Player e : mc.level.players()) {
+            if (e == p || !e.isAlive() || e.isSpectator()) continue;
+            var hit = e.getBoundingBox().inflate(0.1).clip(eye, end);
+            if (hit.isEmpty() || !p.hasLineOfSight(e)) continue;
+            double d = eye.distanceToSqr(hit.get());
+            if (d < bd) { bd = d; best = e; }
+        }
+        if (best == null) return;
+        mc.gameMode.attack(p, best);
         p.swing(InteractionHand.MAIN_HAND);
     }
 
