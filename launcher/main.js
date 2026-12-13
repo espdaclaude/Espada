@@ -259,9 +259,16 @@ ipcMain.handle('packsOpen', () => { fs.mkdirSync(packsDir(), { recursive: true }
 
 // ---------- скин ----------
 const skinFile = () => path.join(app.getPath('userData'), 'skin.png');
-ipcMain.handle('skinSave', (_, b64) => { fs.writeFileSync(skinFile(), Buffer.from(b64, 'base64')); return true; });
+// варианты под модель с широкими (wide) и тонкими (slim, Alex) руками: игра берёт нужный по нику
+const skinVar = kind => path.join(app.getPath('userData'), 'skin_' + kind + '.png');
+ipcMain.handle('skinSave', (_, b64, wideB64, slimB64) => {
+  fs.writeFileSync(skinFile(), Buffer.from(b64, 'base64'));
+  if (wideB64) fs.writeFileSync(skinVar('wide'), Buffer.from(wideB64, 'base64'));
+  if (slimB64) fs.writeFileSync(skinVar('slim'), Buffer.from(slimB64, 'base64'));
+  return true;
+});
 ipcMain.handle('skinGet', () => fs.existsSync(skinFile()) ? 'data:image/png;base64,' + fs.readFileSync(skinFile()).toString('base64') : null);
-ipcMain.handle('skinClear', () => { fs.rmSync(skinFile(), { force: true }); return true; });
+ipcMain.handle('skinClear', () => { for (const f of [skinFile(), skinVar('wide'), skinVar('slim')]) fs.rmSync(f, { force: true }); return true; });
 
 // ---------- свои плащи ----------
 const capesDir = () => path.join(app.getPath('userData'), 'capes');
@@ -302,8 +309,9 @@ function prepareSkin(mc, on) {
     for (const kind of ['wide', 'slim']) {
       const dir = path.join(packDir, 'assets', 'minecraft', 'textures', 'entity', 'player', kind);
       fs.mkdirSync(dir, { recursive: true });
+      const src = fs.existsSync(skinVar(kind)) ? skinVar(kind) : skinFile();
       for (const n of ['alex', 'ari', 'efe', 'kai', 'makena', 'noor', 'steve', 'sunny', 'zuri'])
-        fs.copyFileSync(skinFile(), path.join(dir, n + '.png'));
+        fs.copyFileSync(src, path.join(dir, n + '.png'));
     }
   }
   // включаем/выключаем пак в options.txt
@@ -321,7 +329,51 @@ function prepareSkin(mc, on) {
   return enable;
 }
 
-ipcMain.handle('play', async (_, { nick, version, ram, cfg, skinOn, ui = {} }) => {
+let gameRunning = false;
+
+// ---------- косметика: плащи, крылья, шляпы, нимбы ----------
+// Лаунчер кладёт выбор в <игра>/config/espada-cosmetics.json (+ espada-cosmetic.png), мод читает эти файлы при входе в мир.
+const cosFile = v => path.join(instDir(v), 'config', 'espada-cosmetics.json');
+const COS_TYPES = ['cape', 'wings', 'halo', 'hat'];
+function writeCosmetics(version, p) {
+  const dir = path.join(instDir(version), 'config'), png = path.join(dir, 'espada-cosmetic.png');
+  if (!p || !p.id) { fs.rmSync(cosFile(version), { force: true }); fs.rmSync(png, { force: true }); return null; }
+  if (!COS_TYPES.includes(p.type)) throw new Error('неизвестный тип косметики');
+  fs.mkdirSync(dir, { recursive: true });
+  const out = { id: String(p.id).slice(0, 16), name: String(p.name || '').slice(0, 40), type: p.type, kind: p.kind ? String(p.kind).slice(0, 24) : null,
+    animated: !!p.animated, params: p.params && typeof p.params === 'object' ? p.params : null, texture: null };
+  if (typeof p.png === 'string' && p.png.length < 4e6 && /^[A-Za-z0-9+/=]+$/.test(p.png)) {
+    fs.writeFileSync(png, Buffer.from(p.png, 'base64')); out.texture = 'espada-cosmetic.png';
+  } else fs.rmSync(png, { force: true });
+  const tmp = cosFile(version) + '.part';
+  fs.writeFileSync(tmp, JSON.stringify(out, null, 2)); fs.renameSync(tmp, cosFile(version));
+  return out;
+}
+ipcMain.handle('cosmeticsApply', (_, { version, item } = {}) => {
+  try {
+    if (!VERSIONS.includes(version)) version = VERSIONS[0];
+    const o = writeCosmetics(version, item);
+    log(o ? 'Косметика выбрана: ' + o.name : 'Косметика снята');
+    return { ok: true, running: gameRunning, type: o && o.type };
+  } catch (e) { log('Косметика: ' + e.message); return { ok: false, err: e.message }; }
+});
+/** Кнопка «Применить»: кладёт скин в игру сразу и проверяет, что пак реально на месте и включён. */
+ipcMain.handle('skinApply', (_, { version } = {}) => {
+  try {
+    if (!VERSIONS.includes(version)) version = VERSIONS[0];
+    if (!fs.existsSync(skinFile())) return { ok: false, err: 'скин не выбран' };
+    if (!prepareSkin(version, true)) return { ok: false, err: 'не удалось создать пак' };
+    const gd = instDir(version);
+    const png = path.join(gd, 'resourcepacks', 'EspadaSkin', 'assets', 'minecraft', 'textures', 'entity', 'player', 'wide', 'steve.png');
+    const opt = fs.existsSync(path.join(gd, 'options.txt')) ? fs.readFileSync(path.join(gd, 'options.txt'), 'utf8') : '';
+    if (!fs.existsSync(png)) return { ok: false, err: 'файлы скина не записались' };
+    if (!opt.includes('file/EspadaSkin')) return { ok: false, err: 'пак не включился в настройках игры' };
+    log('Скин применён');
+    return { ok: true, running: gameRunning };
+  } catch (e) { log('Скин: ' + e.message); return { ok: false, err: e.message }; }
+});
+
+ipcMain.handle('play', async (_, { nick, version, ram, cfg, skinOn, cosmetic, ui = {} }) => {
   try {
     if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) throw new Error('Ник: 3–16 символов, латиница, цифры, _');
     const id = await prepareFabric(version);
@@ -329,12 +381,13 @@ ipcMain.handle('play', async (_, { nick, version, ram, cfg, skinOn, ui = {} }) =
     try { await preparePerf(version, ui); } catch (e) { log('Моды производительности: ' + e.message); }
     try { const n = preparePacks(version); if (n) log('Ресурспаки подключены: ' + n); } catch (e) { log('Ресурспаки: ' + e.message); }
     try { if (prepareSkin(version, !!skinOn)) log('Скин подключён'); } catch (e) { log('Скин: ' + e.message); }
+    try { writeCosmetics(version, cosmetic); } catch (e) { log('Косметика: ' + e.message); }
     const javaPath = await prepareJava();
     if (cfg) writeCfg(version, cfg);
     const c = new Client();
     c.on('debug', log); c.on('data', log);
     c.on('progress', p => win.webContents.send('progress', p));
-    c.on('close', () => { log('Игра закрыта'); win.webContents.send('closed'); });
+    c.on('close', () => { gameRunning = false; log('Игра закрыта'); win.webContents.send('closed'); });
     log('Запуск…');
     const proc = await c.launch({
       authorization: Authenticator.getAuth(nick),
@@ -345,6 +398,7 @@ ipcMain.handle('play', async (_, { nick, version, ram, cfg, skinOn, ui = {} }) =
       overrides: { gameDirectory: instDir(version) }
     });
     if (!proc) throw new Error('Игра не запустилась (подробности выше в журнале)');
+    gameRunning = true;
     return { ok: true };
   } catch (e) { log('Ошибка: ' + e.message); return { ok: false }; }
 });

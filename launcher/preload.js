@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('api', {
-  skinSave: b => ipcRenderer.invoke('skinSave', b),
+  skinSave: (b, w, s) => ipcRenderer.invoke('skinSave', b, w, s),
+  skinApply: o => ipcRenderer.invoke('skinApply', o),
+  cosmeticsApply: o => ipcRenderer.invoke('cosmeticsApply', o),
   skinGet: () => ipcRenderer.invoke('skinGet'),
   skinClear: () => ipcRenderer.invoke('skinClear'),
   capeList: () => ipcRenderer.invoke('capeList'),

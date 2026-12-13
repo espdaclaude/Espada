@@ -90,6 +90,7 @@ code{background:#161923;border:1px solid var(--line);border-radius:6px;padding:2
 .skctl{width:228px;display:flex;flex-direction:column;gap:4px}
 .skctl button{width:100%}
 #skmsg{font-size:12px;color:var(--hi);min-height:16px}
+#skmsg.ok{color:#7be3a2}#skmsg.err{color:#ff8a98}
 .pk{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
 .pk .chk{flex:1;margin:0;overflow:hidden}.pk .chk span{overflow:hidden;text-overflow:ellipsis}.pk small{color:var(--mu)}
 .pk button.sec{padding:4px 10px}
@@ -146,7 +147,7 @@ button.sec:hover{background:#222637;border-color:rgba(143,155,255,.3)}
 .cp.on{border-color:var(--hi);box-shadow:0 0 14px rgba(143,155,255,.3)}
 .cp canvas{width:30px;height:48px;image-rendering:pixelated}
 .cp .no{height:48px;display:flex;align-items:center;font-size:22px;color:var(--mu)}
-.cp small{font-size:10px;color:var(--mu);text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp small{font-size:10px;color:var(--mu);text-align:center;line-height:1.15;max-width:100%;min-height:2.3em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;word-break:break-word}
 .cp i{position:absolute;top:3px;right:5px;font-style:normal;font-size:9px;color:var(--hi)}
 .wgc{width:100%;height:100%;display:block}
 
@@ -247,6 +248,7 @@ button.sec:hover{background:#222637;border-color:rgba(143,155,255,.3)}
   <div id="skview"><div id="sk3d"></div><div id="skdrop"><b data-t="sk_drop">Перетащите PNG-скин сюда</b><small data-t="sk_or">или нажмите «Выбрать файл» · 64×64 или 64×32</small></div></div>
   <div class="skctl">
    <button class="sec" id="skpick" data-t="sk_pick">Выбрать файл</button><input type="file" id="skfile" accept="image/png" hidden>
+   <button class="sec" id="skapply" data-t="sk_apply" style="border-color:rgba(143,155,255,.55);background:#222747">Применить</button>
    <div id="skmsg"></div>
    <label class="chk"><input type="checkbox" id="skon" checked><span data-t="sk_use">Использовать в игре</span></label>
    <label class="chk"><input type="checkbox" id="skslim"><span data-t="sk_slim">Тонкие руки (Alex)</span></label>
@@ -350,11 +352,11 @@ button.sec:hover{background:#222637;border-color:rgba(143,155,255,.3)}
 <button id="cpbtn"><svg viewBox="0 0 24 24"><path d="M8 3h8l3 17-7-2-7 2z"/><path d="M8 3c1 2 7 2 8 0"/></svg><span data-t="cp_btn">Плащ</span></button>
 <div id="cpdrawer">
  <div class="cphead"><b data-t="cp_title">Плащи</b>
-  <div class="seg"><button class="sec on" id="cptn" data-t="cp_norm">Обычные (40)</button><button class="sec" id="cpta" data-t="cp_anim">Анимированные (25)</button><button class="sec" id="cptu" data-t="cp_mine">Мои</button></div>
-  <button class="sec" id="cpup"><span data-t="cp_up">⬆ Загрузить</span></button><input type="file" id="cpfile" accept="image/png" hidden>
+  <div class="seg"><button class="sec on" id="cptn" data-t="cp_norm">Обычные (7)</button><button class="sec" id="cpta" data-t="cp_anim">Анимированные (27)</button><button class="sec" id="cptu" data-t="cp_mine">Мои</button></div>
+  <button class="sec" id="cpup"><span data-t="cp_up">⬆ Загрузить</span></button><button class="sec" id="cpapply"><span data-t="cp_apply">Применить в игре</span></button><input type="file" id="cpfile" accept="image/png" hidden>
   <span id="cpname"></span><button class="sec" id="cpclose">&#10005;</button></div>
  <div id="cpgrid"></div>
- <small class="hint" id="cphint" data-t="cp_hint">Плащи пока видны только в предпросмотре лаунчера, в игре не отображаются.</small>
+ <small class="hint" id="cphint" data-t="cp_hint">Выбор передаётся в игру при запуске и по кнопке «Применить». Нужен мод Espada с поддержкой косметики.</small>
 </div>
 <script>
 const $=i=>document.getElementById(i);
@@ -362,16 +364,16 @@ const log=m=>{const l=$('log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight}
 
 /* ---------- языки ---------- */
 const T={
-ru:{h_ui:'🧭 Интерфейс',armorhud:'Прочность брони в % у хотбара',cchat:'Компактный чат',cw:'Ширина чата',ch:'Высота чата',cs:'Размер текста',uihint:'Справа от хотбара показывается состояние надетой брони. Чат применяется при запуске игры и при выходе из меню Espada → «Интерфейс».',h_fx:'🎨 Визуальные эффекты',fxpat:'Узор на цели',fxmulti:'Разноцветные',fxrain:'Радуга',fxprev:'Предпросмотр: так узор выглядит на Стиве',fxhold:'Держится после удара',sec:'с',fxhint:'Когда вы бьёте игрока, перед ним появляется эмблема. Каждый удар продлевает её, через заданное время после последнего удара она плавно гаснет. В игре: Esc → Espada → «Узор».',p_radar:'Радар',p_ripple:'Волны',p_lock:'Захват',p_hex:'Гексагон',p_orbit:'Орбита',p_diamond:'Ромб',p_scansq:'Скан-квадрат',pd_radar:'Круг-радар: луч со шлейфом вращается, метки вспыхивают при проходе луча.',pd_ripple:'Круг с волнами: от центра расходятся затухающие кольца, по краю бегут дуги.',pd_lock:'Квадрат-захват: уголки слетаются и защёлкиваются со вспышкой, внутри крутится ромб.',pd_hex:'Гексагон: по граням бежит подсветка, внутри вращаются шестиугольник и треугольник.',pd_orbit:'Орбита: три кольца и три спутника с хвостами на разных скоростях.',pd_diamond:'Ромб: расширяющиеся ромбы, пульсирующие вершины и вращающийся квадрат в центре.',pd_scansq:'Скан-квадрат: линия ходит вверх-вниз, точки решётки вспыхивают под ней.',h_perf:'⚡ Производительность',perf_hint:'Моды скачиваются с Modrinth при следующем запуске игры; сняли галочку — мод удалится. Если для версии игры мода нет, он пропускается.',reset_opt:'Сбросить',saved:'✓ сохранено',ram_hint:'Рекомендуется 4–6 GB, у вас всего {n} GB',h3:'В игре: кнопка «Espada» в меню паузы (Esc) или команда /aimassist menu — все настройки прямо в игре.',n_skin:'Скин',sk_drop:'Перетащите PNG-скин сюда',sk_or:'или нажмите «Выбрать файл» · 64×64 или 64×32',sk_pick:'Выбрать файл',sk_use:'Использовать в игре',sk_slim:'Тонкие руки (Alex)',sk_over:'Второй слой',sk_auto:'Автоповорот',sk_reset:'Сбросить вид',sk_del:'Убрать скин',sk_hint:'Крутите модель мышью, колесо — приближение. В игре скин увидите только вы.',sk_bad:'Нужен PNG 64×64 или 64×32',h_trig:'⚡ Триггербот',trig_cd:'Готовность удара',trig_hint:'Прицел на игроке и удар заряжен — бьёт сам. Выключен по умолчанию.',h_hit:'✨ Подсветка удара',hcol:'Цвет',hmode:'Эффект',hpulse:'Переливание цвета',hrain:'Радуга',hdur:'Длительность',halpha:'Яркость',ms:'мс',hhint:'Когда вы бьёте игрока, вокруг него на время появляется цветная переливающаяся оболочка.',n_play:'Играть',n_news:'Новости',n_prof:'Профиль',n_opt:'Опции',n_help:'Помощь',welcome:'С ВОЗВРАЩЕНИЕМ',sub:'Выберите сборку и нажмите «Играть» — файлы скачиваются автоматически.',avail:'Доступно',new:'НОВОЕ',allnews:'Все новости →',nw1:'Автонаводка в круге',nw2:'Автототем и менеджер инвентаря',nw3:'Java 21 скачивается автоматически',build:'СБОРКА',mem:'ПАМЯТЬ',play:'Играть',nick:'Ник',ver:'Версия',ram:'ОЗУ',h_aim:'🎯 Автонаводка',on:'Включить',circle:'Показывать круг',onlyatk:'Только при зажатой атаке',radius:'Радиус круга',power:'Сила наводки',dist:'Дистанция',aimhint:'Игрок в круге — камера сама наводится на него, бьёте вы. В игре: /aimassist toggle · /aimassist status',h_tot:'🛡 Автототем',mode:'Режим',delay:'Задержка, тик',h_inv:'🎒 Менеджер инвентаря',armor:'Авто-броня',weapon:'Лучшее оружие',wslot:'Слот оружия',layout:'Раскладка хотбара (предмет=слот 1–9, по строке)',apply:'Применить (можно во время игры)',anim:'Анимация фона',shortcut:'Ярлык на рабочий стол',h1:'Введите ник в «Профиле», нажмите «Играть» — при первом запуске скачаются Java, Minecraft и Fabric.',h2:'Настройки можно менять во время игры: «Опции» → «Применить».',dev:'Разработчик',m_t:'Добавить ярлык на рабочий стол?',m_p:'Так лаунчер всегда будет под рукой.',m_y:'Добавить',m_n:'Не сейчас',starting:'Запуск…',running:'Игра запущена'},
-en:{h_ui:'🧭 Interface',armorhud:'Armor durability % by the hotbar',cchat:'Compact chat',cw:'Chat width',ch:'Chat height',cs:'Text size',uihint:'Worn armor condition is shown right of the hotbar. Chat is applied at game start and when leaving Espada → “Interface”.',h_fx:'🎨 Visual effects',fxpat:'Target pattern',fxmulti:'Multicolor',fxrain:'Rainbow',fxprev:'Preview: how the pattern looks on Steve',fxhold:'Stays after a hit',sec:'s',fxhint:'When you hit a player, an emblem appears in front of them. Each hit extends it; it fades out the set time after the last hit. In game: Esc → Espada → “Pattern”.',p_radar:'Radar',p_ripple:'Ripple',p_lock:'Lock-on',p_hex:'Hexagon',p_orbit:'Orbit',p_diamond:'Diamond',p_scansq:'Scan square',pd_radar:'Radar circle: a sweeping beam with a trail, blips flash as it passes.',pd_ripple:'Ripple circle: fading rings spread from the center, arcs run along the edge.',pd_lock:'Lock-on square: corners fly in and snap shut with a flash, a diamond spins inside.',pd_hex:'Hexagon: a highlight runs along the edges, a hexagon and triangle spin inside.',pd_orbit:'Orbit: three rings and three satellites with trails at different speeds.',pd_diamond:'Diamond: expanding rhombi, pulsing vertices and a spinning square in the middle.',pd_scansq:'Scan square: a line sweeps up and down, grid dots flash beneath it.',h_perf:'⚡ Performance',perf_hint:'Mods are downloaded from Modrinth on the next game launch; untick one and it is removed. If a mod has no build for the game version, it is skipped.',reset_opt:'Reset',saved:'✓ saved',ram_hint:'4–6 GB recommended, your PC has {n} GB',h3:'In game: the “Espada” button in the pause menu (Esc) or the /aimassist menu command — all settings right in game.',n_skin:'Skin',sk_drop:'Drop a PNG skin here',sk_or:'or press “Choose file” · 64×64 or 64×32',sk_pick:'Choose file',sk_use:'Use in game',sk_slim:'Slim arms (Alex)',sk_over:'Second layer',sk_auto:'Auto-rotate',sk_reset:'Reset view',sk_del:'Remove skin',sk_hint:'Drag to rotate, wheel to zoom. In game only you will see the skin.',sk_bad:'PNG 64×64 or 64×32 required',h_trig:'⚡ Triggerbot',trig_cd:'Attack charge',trig_hint:'Crosshair on a player and attack charged — hits automatically. Off by default.',h_hit:'✨ Hit highlight',hcol:'Color',hmode:'Effect',hpulse:'Color shimmer',hrain:'Rainbow',hdur:'Duration',halpha:'Brightness',ms:'ms',hhint:'When you hit a player, a shimmering colored shell appears around them for a moment.',n_play:'Play',n_news:'News',n_prof:'Profile',n_opt:'Options',n_help:'Help',welcome:'WELCOME BACK',sub:'Choose a build and press Play — files download automatically.',avail:'Available',new:'NEW',allnews:'All news →',nw1:'Circle aim assist',nw2:'Auto totem and inventory manager',nw3:'Java 21 downloads automatically',build:'BUILD',mem:'MEMORY',play:'Play',nick:'Nickname',ver:'Version',ram:'RAM',h_aim:'🎯 Aim assist',on:'Enable',circle:'Show circle',onlyatk:'Only while attack is held',radius:'Circle radius',power:'Aim strength',dist:'Distance',aimhint:'A player inside the circle gets aimed at automatically, you do the hitting. In game: /aimassist toggle · /aimassist status',h_tot:'🛡 Auto totem',mode:'Mode',delay:'Delay, ticks',h_inv:'🎒 Inventory manager',armor:'Auto armor',weapon:'Best weapon',wslot:'Weapon slot',layout:'Hotbar layout (item=slot 1–9, one per line)',apply:'Apply (works in game)',anim:'Background animation',shortcut:'Desktop shortcut',h1:'Enter a nickname in Profile and press Play — Java, Minecraft and Fabric are downloaded on first launch.',h2:'You can change settings in game: Options → Apply.',dev:'Developer',m_t:'Add a desktop shortcut?',m_p:'The launcher will always be at hand.',m_y:'Add',m_n:'Not now',starting:'Starting…',running:'Game running'},
-uk:{h_ui:'🧭 Інтерфейс',armorhud:'Міцність броні у % біля хотбара',cchat:'Компактний чат',cw:'Ширина чату',ch:'Висота чату',cs:'Розмір тексту',uihint:'Праворуч від хотбара показується стан броні. Чат застосовується під час запуску гри та при виході з меню Espada → «Інтерфейс».',h_fx:'🎨 Візуальні ефекти',fxpat:'Візерунок на цілі',fxmulti:'Різнокольорові',fxrain:'Веселка',fxprev:'Попередній перегляд: так візерунок виглядає на Стіві',fxhold:'Тримається після удару',sec:'с',fxhint:'Коли ви б’єте гравця, перед ним з’являється емблема. Кожен удар продовжує її, через заданий час після останнього удару вона плавно згасає. У грі: Esc → Espada → «Візерунок».',p_radar:'Радар',p_ripple:'Хвилі',p_lock:'Захоплення',p_hex:'Гексагон',p_orbit:'Орбіта',p_diamond:'Ромб',p_scansq:'Скан-квадрат',pd_radar:'Коло-радар: промінь зі шлейфом обертається, мітки спалахують при проході променя.',pd_ripple:'Коло з хвилями: від центру розходяться кільця, що згасають, по краю біжать дуги.',pd_lock:'Квадрат-захоплення: куточки злітаються й защіпаються зі спалахом, всередині крутиться ромб.',pd_hex:'Гексагон: по гранях біжить підсвітка, всередині обертаються шестикутник і трикутник.',pd_orbit:'Орбіта: три кільця й три супутники з хвостами на різних швидкостях.',pd_diamond:'Ромб: ромби, що розширюються, пульсуючі вершини й квадрат, що обертається в центрі.',pd_scansq:'Скан-квадрат: лінія ходить угору-вниз, точки сітки спалахують під нею.',h_perf:'⚡ Продуктивність',perf_hint:'Моди завантажуються з Modrinth під час наступного запуску гри; зніміть галочку — мод буде видалено. Якщо для версії гри моду немає, його пропускають.',reset_opt:'Скинути',saved:'✓ збережено',ram_hint:'Рекомендовано 4–6 GB, у вас усього {n} GB',h3:'У грі: кнопка «Espada» в меню паузи (Esc) або команда /aimassist menu — усі налаштування прямо в грі.',n_skin:'Скін',sk_drop:'Перетягніть PNG-скін сюди',sk_or:'або натисніть «Обрати файл» · 64×64 або 64×32',sk_pick:'Обрати файл',sk_use:'Використовувати в грі',sk_slim:'Тонкі руки (Alex)',sk_over:'Другий шар',sk_auto:'Автообертання',sk_reset:'Скинути вигляд',sk_del:'Прибрати скін',sk_hint:'Крутіть модель мишею, колесо — наближення. У грі скін побачите лише ви.',sk_bad:'Потрібен PNG 64×64 або 64×32',h_trig:'⚡ Тригербот',trig_cd:'Готовність удару',trig_hint:'Приціл на гравці й удар заряджений — б\'є сам. Вимкнено за замовчуванням.',h_hit:'✨ Підсвітка удару',hcol:'Колір',hmode:'Ефект',hpulse:'Переливання кольору',hrain:'Веселка',hdur:'Тривалість',halpha:'Яскравість',ms:'мс',hhint:'Коли ви б\'єте гравця, навколо нього на мить з\'являється кольорова оболонка, що переливається.',n_play:'Грати',n_news:'Новини',n_prof:'Профіль',n_opt:'Опції',n_help:'Допомога',welcome:'З ПОВЕРНЕННЯМ',sub:'Оберіть збірку та натисніть «Грати» — файли завантажуються автоматично.',avail:'Доступно',new:'НОВЕ',allnews:'Усі новини →',nw1:'Автонаведення в колі',nw2:'Автототем і менеджер інвентарю',nw3:'Java 21 завантажується автоматично',build:'ЗБІРКА',mem:'ПАМ\'ЯТЬ',play:'Грати',nick:'Нік',ver:'Версія',ram:'ОЗП',h_aim:'🎯 Автонаведення',on:'Увімкнути',circle:'Показувати коло',onlyatk:'Тільки при затиснутій атаці',radius:'Радіус кола',power:'Сила наведення',dist:'Дистанція',aimhint:'Гравець у колі — камера сама наводиться на нього, б\'єте ви. У грі: /aimassist toggle · /aimassist status',h_tot:'🛡 Автототем',mode:'Режим',delay:'Затримка, тік',h_inv:'🎒 Менеджер інвентарю',armor:'Авто-броня',weapon:'Найкраща зброя',wslot:'Слот зброї',layout:'Розкладка хотбару (предмет=слот 1–9, по рядку)',apply:'Застосувати (можна під час гри)',anim:'Анімація фону',shortcut:'Ярлик на робочий стіл',h1:'Введіть нік у «Профілі», натисніть «Грати» — під час першого запуску завантажаться Java, Minecraft і Fabric.',h2:'Налаштування можна змінювати під час гри: «Опції» → «Застосувати».',dev:'Розробник',m_t:'Додати ярлик на робочий стіл?',m_p:'Так лаунчер завжди буде під рукою.',m_y:'Додати',m_n:'Не зараз',starting:'Запуск…',running:'Гра запущена'}};
+ru:{sk_apply:'Применить',sk_ok:'✓ Скин надет',sk_ok_run:'✓ Скин надет. Перезапустите игру',sk_fail:'✗ Не удалось надеть скин',sk_noskin:'Сначала выберите скин',h_ui:'🧭 Интерфейс',armorhud:'Прочность брони в % у хотбара',cchat:'Компактный чат',cw:'Ширина чата',ch:'Высота чата',cs:'Размер текста',uihint:'Справа от хотбара показывается состояние надетой брони. Чат применяется при запуске игры и при выходе из меню Espada → «Интерфейс».',h_fx:'🎨 Визуальные эффекты',fxpat:'Узор на цели',fxmulti:'Разноцветные',fxrain:'Радуга',fxprev:'Предпросмотр: так узор выглядит на Стиве',fxhold:'Держится после удара',sec:'с',fxhint:'Когда вы бьёте игрока, перед ним появляется эмблема. Каждый удар продлевает её, через заданное время после последнего удара она плавно гаснет. В игре: Esc → Espada → «Узор».',p_radar:'Радар',p_ripple:'Волны',p_lock:'Захват',p_hex:'Гексагон',p_orbit:'Орбита',p_diamond:'Ромб',p_scansq:'Скан-квадрат',pd_radar:'Круг-радар: луч со шлейфом вращается, метки вспыхивают при проходе луча.',pd_ripple:'Круг с волнами: от центра расходятся затухающие кольца, по краю бегут дуги.',pd_lock:'Квадрат-захват: уголки слетаются и защёлкиваются со вспышкой, внутри крутится ромб.',pd_hex:'Гексагон: по граням бежит подсветка, внутри вращаются шестиугольник и треугольник.',pd_orbit:'Орбита: три кольца и три спутника с хвостами на разных скоростях.',pd_diamond:'Ромб: расширяющиеся ромбы, пульсирующие вершины и вращающийся квадрат в центре.',pd_scansq:'Скан-квадрат: линия ходит вверх-вниз, точки решётки вспыхивают под ней.',h_perf:'⚡ Производительность',perf_hint:'Моды скачиваются с Modrinth при следующем запуске игры; сняли галочку — мод удалится. Если для версии игры мода нет, он пропускается.',reset_opt:'Сбросить',saved:'✓ сохранено',ram_hint:'Рекомендуется 4–6 GB, у вас всего {n} GB',h3:'В игре: кнопка «Espada» в меню паузы (Esc) или команда /aimassist menu — все настройки прямо в игре.',n_skin:'Скин',sk_drop:'Перетащите PNG-скин сюда',sk_or:'или нажмите «Выбрать файл» · 64×64 или 64×32',sk_pick:'Выбрать файл',sk_use:'Использовать в игре',sk_slim:'Тонкие руки (Alex)',sk_over:'Второй слой',sk_auto:'Автоповорот',sk_reset:'Сбросить вид',sk_del:'Убрать скин',sk_hint:'Крутите модель мышью, колесо — приближение. Нажмите «Применить», чтобы скин появился в игре (его видите только вы).',sk_bad:'Нужен PNG 64×64 или 64×32',h_trig:'⚡ Триггербот',trig_cd:'Готовность удара',trig_hint:'Прицел на игроке и удар заряжен — бьёт сам. Выключен по умолчанию.',h_hit:'✨ Подсветка удара',hcol:'Цвет',hmode:'Эффект',hpulse:'Переливание цвета',hrain:'Радуга',hdur:'Длительность',halpha:'Яркость',ms:'мс',hhint:'Когда вы бьёте игрока, вокруг него на время появляется цветная переливающаяся оболочка.',n_play:'Играть',n_news:'Новости',n_prof:'Профиль',n_opt:'Опции',n_help:'Помощь',welcome:'С ВОЗВРАЩЕНИЕМ',sub:'Выберите сборку и нажмите «Играть» — файлы скачиваются автоматически.',avail:'Доступно',new:'НОВОЕ',allnews:'Все новости →',nw1:'Автонаводка в круге',nw2:'Автототем и менеджер инвентаря',nw3:'Java 21 скачивается автоматически',build:'СБОРКА',mem:'ПАМЯТЬ',play:'Играть',nick:'Ник',ver:'Версия',ram:'ОЗУ',h_aim:'🎯 Автонаводка',on:'Включить',circle:'Показывать круг',onlyatk:'Только при зажатой атаке',radius:'Радиус круга',power:'Сила наводки',dist:'Дистанция',aimhint:'Игрок в круге — камера сама наводится на него, бьёте вы. В игре: /aimassist toggle · /aimassist status',h_tot:'🛡 Автототем',mode:'Режим',delay:'Задержка, тик',h_inv:'🎒 Менеджер инвентаря',armor:'Авто-броня',weapon:'Лучшее оружие',wslot:'Слот оружия',layout:'Раскладка хотбара (предмет=слот 1–9, по строке)',apply:'Применить (можно во время игры)',anim:'Анимация фона',shortcut:'Ярлык на рабочий стол',h1:'Введите ник в «Профиле», нажмите «Играть» — при первом запуске скачаются Java, Minecraft и Fabric.',h2:'Настройки можно менять во время игры: «Опции» → «Применить».',dev:'Разработчик',m_t:'Добавить ярлык на рабочий стол?',m_p:'Так лаунчер всегда будет под рукой.',m_y:'Добавить',m_n:'Не сейчас',starting:'Запуск…',running:'Игра запущена'},
+en:{sk_apply:'Apply',sk_ok:'✓ Skin applied',sk_ok_run:'✓ Skin applied. Restart the game',sk_fail:'✗ Could not apply the skin',sk_noskin:'Pick a skin first',h_ui:'🧭 Interface',armorhud:'Armor durability % by the hotbar',cchat:'Compact chat',cw:'Chat width',ch:'Chat height',cs:'Text size',uihint:'Worn armor condition is shown right of the hotbar. Chat is applied at game start and when leaving Espada → “Interface”.',h_fx:'🎨 Visual effects',fxpat:'Target pattern',fxmulti:'Multicolor',fxrain:'Rainbow',fxprev:'Preview: how the pattern looks on Steve',fxhold:'Stays after a hit',sec:'s',fxhint:'When you hit a player, an emblem appears in front of them. Each hit extends it; it fades out the set time after the last hit. In game: Esc → Espada → “Pattern”.',p_radar:'Radar',p_ripple:'Ripple',p_lock:'Lock-on',p_hex:'Hexagon',p_orbit:'Orbit',p_diamond:'Diamond',p_scansq:'Scan square',pd_radar:'Radar circle: a sweeping beam with a trail, blips flash as it passes.',pd_ripple:'Ripple circle: fading rings spread from the center, arcs run along the edge.',pd_lock:'Lock-on square: corners fly in and snap shut with a flash, a diamond spins inside.',pd_hex:'Hexagon: a highlight runs along the edges, a hexagon and triangle spin inside.',pd_orbit:'Orbit: three rings and three satellites with trails at different speeds.',pd_diamond:'Diamond: expanding rhombi, pulsing vertices and a spinning square in the middle.',pd_scansq:'Scan square: a line sweeps up and down, grid dots flash beneath it.',h_perf:'⚡ Performance',perf_hint:'Mods are downloaded from Modrinth on the next game launch; untick one and it is removed. If a mod has no build for the game version, it is skipped.',reset_opt:'Reset',saved:'✓ saved',ram_hint:'4–6 GB recommended, your PC has {n} GB',h3:'In game: the “Espada” button in the pause menu (Esc) or the /aimassist menu command — all settings right in game.',n_skin:'Skin',sk_drop:'Drop a PNG skin here',sk_or:'or press “Choose file” · 64×64 or 64×32',sk_pick:'Choose file',sk_use:'Use in game',sk_slim:'Slim arms (Alex)',sk_over:'Second layer',sk_auto:'Auto-rotate',sk_reset:'Reset view',sk_del:'Remove skin',sk_hint:'Drag to rotate, wheel to zoom. Press Apply to put the skin in the game (only you see it).',sk_bad:'PNG 64×64 or 64×32 required',h_trig:'⚡ Triggerbot',trig_cd:'Attack charge',trig_hint:'Crosshair on a player and attack charged — hits automatically. Off by default.',h_hit:'✨ Hit highlight',hcol:'Color',hmode:'Effect',hpulse:'Color shimmer',hrain:'Rainbow',hdur:'Duration',halpha:'Brightness',ms:'ms',hhint:'When you hit a player, a shimmering colored shell appears around them for a moment.',n_play:'Play',n_news:'News',n_prof:'Profile',n_opt:'Options',n_help:'Help',welcome:'WELCOME BACK',sub:'Choose a build and press Play — files download automatically.',avail:'Available',new:'NEW',allnews:'All news →',nw1:'Circle aim assist',nw2:'Auto totem and inventory manager',nw3:'Java 21 downloads automatically',build:'BUILD',mem:'MEMORY',play:'Play',nick:'Nickname',ver:'Version',ram:'RAM',h_aim:'🎯 Aim assist',on:'Enable',circle:'Show circle',onlyatk:'Only while attack is held',radius:'Circle radius',power:'Aim strength',dist:'Distance',aimhint:'A player inside the circle gets aimed at automatically, you do the hitting. In game: /aimassist toggle · /aimassist status',h_tot:'🛡 Auto totem',mode:'Mode',delay:'Delay, ticks',h_inv:'🎒 Inventory manager',armor:'Auto armor',weapon:'Best weapon',wslot:'Weapon slot',layout:'Hotbar layout (item=slot 1–9, one per line)',apply:'Apply (works in game)',anim:'Background animation',shortcut:'Desktop shortcut',h1:'Enter a nickname in Profile and press Play — Java, Minecraft and Fabric are downloaded on first launch.',h2:'You can change settings in game: Options → Apply.',dev:'Developer',m_t:'Add a desktop shortcut?',m_p:'The launcher will always be at hand.',m_y:'Add',m_n:'Not now',starting:'Starting…',running:'Game running'},
+uk:{sk_apply:'Застосувати',sk_ok:'✓ Скін одягнено',sk_ok_run:'✓ Скін одягнено. Перезапустіть гру',sk_fail:'✗ Не вдалося одягнути скін',sk_noskin:'Спочатку оберіть скін',h_ui:'🧭 Інтерфейс',armorhud:'Міцність броні у % біля хотбара',cchat:'Компактний чат',cw:'Ширина чату',ch:'Висота чату',cs:'Розмір тексту',uihint:'Праворуч від хотбара показується стан броні. Чат застосовується під час запуску гри та при виході з меню Espada → «Інтерфейс».',h_fx:'🎨 Візуальні ефекти',fxpat:'Візерунок на цілі',fxmulti:'Різнокольорові',fxrain:'Веселка',fxprev:'Попередній перегляд: так візерунок виглядає на Стіві',fxhold:'Тримається після удару',sec:'с',fxhint:'Коли ви б’єте гравця, перед ним з’являється емблема. Кожен удар продовжує її, через заданий час після останнього удару вона плавно згасає. У грі: Esc → Espada → «Візерунок».',p_radar:'Радар',p_ripple:'Хвилі',p_lock:'Захоплення',p_hex:'Гексагон',p_orbit:'Орбіта',p_diamond:'Ромб',p_scansq:'Скан-квадрат',pd_radar:'Коло-радар: промінь зі шлейфом обертається, мітки спалахують при проході променя.',pd_ripple:'Коло з хвилями: від центру розходяться кільця, що згасають, по краю біжать дуги.',pd_lock:'Квадрат-захоплення: куточки злітаються й защіпаються зі спалахом, всередині крутиться ромб.',pd_hex:'Гексагон: по гранях біжить підсвітка, всередині обертаються шестикутник і трикутник.',pd_orbit:'Орбіта: три кільця й три супутники з хвостами на різних швидкостях.',pd_diamond:'Ромб: ромби, що розширюються, пульсуючі вершини й квадрат, що обертається в центрі.',pd_scansq:'Скан-квадрат: лінія ходить угору-вниз, точки сітки спалахують під нею.',h_perf:'⚡ Продуктивність',perf_hint:'Моди завантажуються з Modrinth під час наступного запуску гри; зніміть галочку — мод буде видалено. Якщо для версії гри моду немає, його пропускають.',reset_opt:'Скинути',saved:'✓ збережено',ram_hint:'Рекомендовано 4–6 GB, у вас усього {n} GB',h3:'У грі: кнопка «Espada» в меню паузи (Esc) або команда /aimassist menu — усі налаштування прямо в грі.',n_skin:'Скін',sk_drop:'Перетягніть PNG-скін сюди',sk_or:'або натисніть «Обрати файл» · 64×64 або 64×32',sk_pick:'Обрати файл',sk_use:'Використовувати в грі',sk_slim:'Тонкі руки (Alex)',sk_over:'Другий шар',sk_auto:'Автообертання',sk_reset:'Скинути вигляд',sk_del:'Прибрати скін',sk_hint:'Крутіть модель мишею, колесо — наближення. Натисніть «Застосувати», щоб скін з’явився в грі (бачите його лише ви).',sk_bad:'Потрібен PNG 64×64 або 64×32',h_trig:'⚡ Тригербот',trig_cd:'Готовність удару',trig_hint:'Приціл на гравці й удар заряджений — б\'є сам. Вимкнено за замовчуванням.',h_hit:'✨ Підсвітка удару',hcol:'Колір',hmode:'Ефект',hpulse:'Переливання кольору',hrain:'Веселка',hdur:'Тривалість',halpha:'Яскравість',ms:'мс',hhint:'Коли ви б\'єте гравця, навколо нього на мить з\'являється кольорова оболонка, що переливається.',n_play:'Грати',n_news:'Новини',n_prof:'Профіль',n_opt:'Опції',n_help:'Допомога',welcome:'З ПОВЕРНЕННЯМ',sub:'Оберіть збірку та натисніть «Грати» — файли завантажуються автоматично.',avail:'Доступно',new:'НОВЕ',allnews:'Усі новини →',nw1:'Автонаведення в колі',nw2:'Автототем і менеджер інвентарю',nw3:'Java 21 завантажується автоматично',build:'ЗБІРКА',mem:'ПАМ\'ЯТЬ',play:'Грати',nick:'Нік',ver:'Версія',ram:'ОЗП',h_aim:'🎯 Автонаведення',on:'Увімкнути',circle:'Показувати коло',onlyatk:'Тільки при затиснутій атаці',radius:'Радіус кола',power:'Сила наведення',dist:'Дистанція',aimhint:'Гравець у колі — камера сама наводиться на нього, б\'єте ви. У грі: /aimassist toggle · /aimassist status',h_tot:'🛡 Автототем',mode:'Режим',delay:'Затримка, тік',h_inv:'🎒 Менеджер інвентарю',armor:'Авто-броня',weapon:'Найкраща зброя',wslot:'Слот зброї',layout:'Розкладка хотбару (предмет=слот 1–9, по рядку)',apply:'Застосувати (можна під час гри)',anim:'Анімація фону',shortcut:'Ярлик на робочий стіл',h1:'Введіть нік у «Профілі», натисніть «Грати» — під час першого запуску завантажаться Java, Minecraft і Fabric.',h2:'Налаштування можна змінювати під час гри: «Опції» → «Застосувати».',dev:'Розробник',m_t:'Додати ярлик на робочий стіл?',m_p:'Так лаунчер завжди буде під рукою.',m_y:'Додати',m_n:'Не зараз',starting:'Запуск…',running:'Гра запущена'}};
 let L='ru';
 Object.assign(T.ru,{n_packs:'Ресурспаки',pk_drop:'Перетащите ZIP с ресурспаком сюда',pk_or:'или нажмите «Добавить»',pk_add:'Добавить',pk_open:'Папка',pk_empty:'Пока нет ни одного ресурспака.',pk_bad:'Это не ZIP-архив',pk_hint:'Отметьте галочкой — пак включится при запуске игры. Скин из вкладки «Скин» всегда сверху.'});
 Object.assign(T.en,{n_packs:'Resource packs',pk_drop:'Drop a resource pack ZIP here',pk_or:'or press “Add”',pk_add:'Add',pk_open:'Folder',pk_empty:'No resource packs yet.',pk_bad:'Not a ZIP archive',pk_hint:'Tick a pack to enable it on game launch. The skin from the Skin tab is always on top.'});
 Object.assign(T.uk,{n_packs:'Ресурспаки',pk_drop:'Перетягніть ZIP з ресурспаком сюди',pk_or:'або натисніть «Додати»',pk_add:'Додати',pk_open:'Папка',pk_empty:'Ресурспаків ще немає.',pk_bad:'Це не ZIP-архів',pk_hint:'Позначте галочкою — пак увімкнеться під час запуску гри. Скін із вкладки «Скін» завжди зверху.'});
-Object.assign(T.ru,{cp_hat:'шляпа',cp_mine:'Мои',cp_up:'⬆ Загрузить',cp_bad:'Нужен PNG плаща: 64×32 (или 22×17)',cp_btn:'Плащ',cp_title:'Плащи',cp_norm:'Обычные (40)',cp_anim:'Анимированные (25)',cp_none:'Без плаща',cp_w:'крылья',cp_h:'нимб',cp_hint:'Плащи пока видны только в предпросмотре лаунчера, в игре не отображаются.'});
-Object.assign(T.en,{cp_hat:'hat',cp_mine:'Mine',cp_up:'⬆ Upload',cp_bad:'Cape PNG required: 64×32 (or 22×17)',cp_btn:'Cape',cp_title:'Capes',cp_norm:'Regular (40)',cp_anim:'Animated (25)',cp_none:'No cape',cp_w:'wings',cp_h:'halo',cp_hint:'Capes are preview-only for now: they are not shown in game yet.'});
-Object.assign(T.uk,{cp_hat:'капелюх',cp_mine:'Мої',cp_up:'⬆ Завантажити',cp_bad:'Потрібен PNG плаща: 64×32 (або 22×17)',cp_btn:'Плащ',cp_title:'Плащі',cp_norm:'Звичайні (40)',cp_anim:'Анімовані (25)',cp_none:'Без плаща',cp_w:'крила',cp_h:'німб',cp_hint:'Плащі поки видно лише в попередньому перегляді лаунчера, у грі їх немає.'});
+Object.assign(T.ru,{cp_hat:'шляпа',cp_mine:'Мои',cp_up:'⬆ Загрузить',cp_bad:'Нужен PNG плаща: 64×32 (или 22×17)',cp_btn:'Плащ',cp_title:'Плащи',cp_norm:'Обычные (7)',cp_anim:'Анимированные (27)',cp_none:'Без плаща',cp_w:'крылья',cp_h:'нимб',cp_hint:'Выбор передаётся в игру при запуске и по кнопке «Применить». Нужен мод Espada с поддержкой косметики.',cp_apply:'Применить в игре',cp_ap_ok:'✓ Выбрано для игры',cp_ap_run:'✓ Выбрано. Перезайдите в игру',cp_ap_fail:'✗ Не удалось применить',cp_ap_none:'✓ Косметика снята'});
+Object.assign(T.en,{cp_hat:'hat',cp_mine:'Mine',cp_up:'⬆ Upload',cp_bad:'Cape PNG required: 64×32 (or 22×17)',cp_btn:'Cape',cp_title:'Capes',cp_norm:'Regular (7)',cp_anim:'Animated (27)',cp_none:'No cape',cp_w:'wings',cp_h:'halo',cp_hint:'Your choice is sent to the game on launch and on Apply. Requires the Espada mod with cosmetics support.',cp_apply:'Apply in game',cp_ap_ok:'✓ Selected for the game',cp_ap_run:'✓ Selected. Rejoin the game',cp_ap_fail:'✗ Could not apply',cp_ap_none:'✓ Cosmetics removed'});
+Object.assign(T.uk,{cp_hat:'капелюх',cp_mine:'Мої',cp_up:'⬆ Завантажити',cp_bad:'Потрібен PNG плаща: 64×32 (або 22×17)',cp_btn:'Плащ',cp_title:'Плащі',cp_norm:'Звичайні (7)',cp_anim:'Анімовані (27)',cp_none:'Без плаща',cp_w:'крила',cp_h:'німб',cp_hint:'Вибір передається в гру під час запуску та за кнопкою «Застосувати». Потрібен мод Espada з підтримкою косметики.',cp_apply:'Застосувати в грі',cp_ap_ok:'✓ Обрано для гри',cp_ap_run:'✓ Обрано. Перезайдіть у гру',cp_ap_fail:'✗ Не вдалося застосувати',cp_ap_none:'✓ Косметику знято'});
 function setLang(l){L=l;document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>{const v=T[l][e.dataset.t];if(v!=null)e.textContent=v});
  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));if(window.api)api.save({lang:l})}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
@@ -443,14 +445,15 @@ $('ram').oninput=head;$('nick').oninput=head;$('ver').onchange=head;
 $('apply').onclick=async()=>{api.save(cur());await api.botcfg({version:$('ver').value,cfg:cfg()});log('⚙ OK')};
 $('play').onclick=async()=>{
  go('home');$('play').disabled=true;$('playTxt').textContent=T[L].starting;api.save(cur());
- const r=await api.play({...cur(),cfg:cfg(),skinOn:$('skon').checked});
+ const r=await api.play({...cur(),cfg:cfg(),skinOn:$('skon').checked,cosmetic:cosmeticPayload()});
  if(!r.ok){$('play').disabled=false;$('playTxt').textContent=T[L].play}
  else{$('playTxt').textContent=T[L].running;gameRun=true;sync()}
 };
 
 /* ---------- скин: загрузка и 3D-просмотр ---------- */
 const SK={img:null,rx:-12,ry:-28,zoom:1,k:1,drag:null,s:10};
-const skMsg=t=>{$('skmsg').textContent=t||''};
+let skMsgT=0;
+const skMsg=(t,k)=>{const m=$('skmsg');clearTimeout(skMsgT);m.textContent=t||'';m.className=k||'';if(t&&k)skMsgT=setTimeout(()=>{m.textContent='';m.className=''},6000)};
 function skMirror(x,c,sx,sy,w,h,dx,dy){const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,sx,sy,w,h,0,0,w,h);x.save();x.translate(dx+w,dy);x.scale(-1,1);x.drawImage(t,0,0);x.restore()}
 function skNormalize(im){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0);
  if(im.height===32){skMirror(x,c,0,16,16,16,16,48);skMirror(x,c,40,16,16,16,32,48)}return c}
@@ -465,7 +468,9 @@ function skBox(c,u,v,w,h,d,g){const s=SK.s,el=document.createElement('div');el.c
  F([u+d,v,w,d],W,D,`rotateX(90deg) translateZ(${H/2}px)`);
  F([u+d+w,v,w,d],W,D,`rotateX(-90deg) translateZ(${H/2}px)`);
  return el}
-function skBuild(){const st=$('sk3d');st.innerHTML='';SK.fx=null;const c=SK.img||(capeSel?defSkin():null);if(!c)return;const s=SK.s,aw=$('skslim').checked?3:4;
+function skBuild(){const st=$('sk3d');st.innerHTML='';SK.fx=null;let c=SK.img||(capeSel?defSkin():null);if(!c)return;
+ if(SK.img&&skIsSlim(SK.img)!==$('skslim').checked)c=skConv(SK.img,$('skslim').checked); // галочка не совпала с типом скина — подгоняем руки, чтобы не было дыр
+const s=SK.s,aw=$('skslim').checked?3:4;
  const parts=[[0,0,8,8,8,0,4,32,0,.5],[16,16,8,12,4,0,14,16,32,.25],[40,16,aw,12,4,-(4+aw/2),14,40,32,.25],[32,48,aw,12,4,4+aw/2,14,48,48,.25],[0,16,4,12,4,-2,26,0,32,.25],[16,48,4,12,4,2,26,0,48,.25]];
  for(const [u,v,w,h,d,cx,cy,ou,ov,gr] of parts){const g=document.createElement('div');g.className='pt';g.style.transform=`translate3d(${cx*s}px,${(cy-16)*s}px,0)`;
   g.appendChild(skBox(c,u,v,w,h,d,0));if($('skover').checked)g.appendChild(skBox(c,ou,ov,w,h,d,gr));st.appendChild(g)}
@@ -474,10 +479,28 @@ function skApply(){$('sk3d').style.transform=`scale(${SK.zoom*SK.k}) rotateX(${S
 let skRaf=0;
 function skLoop(){const t=performance.now()/1000;if($('skauto').checked&&!SK.drag)SK.ry+=.6;capeTick(t);thumbTick(t);skApply();skRaf=requestAnimationFrame(skLoop)}
 function skRun(on){const ok=on&&(SK.img||capeSel);if(ok&&!skRaf)skRaf=requestAnimationFrame(skLoop);else if(!ok&&skRaf){cancelAnimationFrame(skRaf);skRaf=0}}
+/** Скин Alex (тонкие руки): колонки x=54..55, y=20..31 у правой руки пустые. */
+function skIsSlim(c){const d=c.getContext('2d').getImageData(54,20,2,12).data;for(let i=3;i<d.length;i+=4)if(d[i]!==0)return false;return true}
+/** Копия скина с руками нужной ширины: toSlim=true — 4→3 пикселя, false — 3→4. */
+function skConv(c,toSlim){const from=toSlim?4:3,to=toSlim?3:4,map=toSlim?[0,1,3]:[0,1,1,2];
+ const o=document.createElement('canvas');o.width=o.height=64;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0);
+ for(const [u,v] of [[40,16],[40,32],[32,48],[48,48]]){
+  g.clearRect(u,v,16,16);
+  const cols=(sx,sy,h,dx)=>{for(let j=0;j<to;j++)g.drawImage(c,sx+map[j],sy,1,h,dx+j,sy,1,h)};
+  cols(u+4,v,4,u+4);cols(u+4+from,v,4,u+4+to);           // верх и низ
+  cols(u+4,v+4,12,u+4);cols(u+8+from,v+4,12,u+8+to);     // перед и зад
+  g.drawImage(c,u,v+4,4,12,u,v+4,4,12);                   // боковые грани (ширина не меняется)
+  g.drawImage(c,u+4+from,v+4,4,12,u+4+to,v+4,4,12)}
+ return o}
+const skB64=c=>c.toDataURL('image/png').split(',')[1];
+/** Сохраняет скин и оба варианта рук (для моделей wide и slim, игра выбирает по нику). */
+function skSaveAll(){const c=SK.img,slim=skIsSlim(c);
+ return api.skinSave(skB64(c),skB64(slim?skConv(c,false):c),skB64(slim?c:skConv(c,true)))}
 function skFromURL(url,save){const im=new Image();im.onload=()=>{
   if(im.width!==64||(im.height!==64&&im.height!==32)){skMsg(T[L].sk_bad);return}
-  skMsg('');SK.img=skNormalize(im);$('skdrop').style.display='none';skBuild();
-  if(save)api.skinSave(SK.img.toDataURL('image/png').split(',')[1]);
+  skMsg('');SK.img=skNormalize(im);$('skdrop').style.display='none';
+  $('skslim').checked=skIsSlim(SK.img);skBuild();   // тип рук определяется по самому скину
+  skSaveAll();
   skRun(document.getElementById('p-skin').classList.contains('on'))};
  im.onerror=()=>skMsg(T[L].sk_bad);im.src=url}
 function skFile(f){if(!f)return;if(f.type!=='image/png'){skMsg(T[L].sk_bad);return}const r=new FileReader();r.onload=()=>skFromURL(r.result,true);r.readAsDataURL(f)}
@@ -493,6 +516,15 @@ addEventListener('mouseup',()=>{SK.drag=null});
 skv.addEventListener('wheel',e=>{e.preventDefault();SK.zoom=Math.max(.6,Math.min(2.4,SK.zoom*(e.deltaY<0?1.08:.92)));skApply()},{passive:false});
 $('skslim').onchange=$('skover').onchange=()=>{skBuild();api.save(cur())};
 $('skon').onchange=$('skauto').onchange=()=>api.save(cur());
+$('skapply').onclick=async()=>{
+ if(!SK.img){skMsg(T[L].sk_noskin,'err');return}
+ const b=$('skapply');b.disabled=true;
+ try{$('skon').checked=true;api.save(cur());await skSaveAll();
+  const r=await api.skinApply({version:$('ver').value});
+  if(r&&r.ok)skMsg(r.running?T[L].sk_ok_run:T[L].sk_ok,'ok');
+  else skMsg(T[L].sk_fail+(r&&r.err?': '+r.err:''),'err')}
+ catch(e){skMsg(T[L].sk_fail+': '+(e&&e.message||e),'err')}
+ b.disabled=false};
 $('skreset').onclick=()=>{SK.rx=-12;SK.ry=-28;SK.zoom=1;skApply()};
 $('skdel').onclick=()=>{SK.img=null;skBuild();$('skdrop').style.display=capeSel?'none':'flex';skRun(document.getElementById('p-skin').classList.contains('on'));api.skinClear()};
 
@@ -519,6 +551,7 @@ const PAT={
  emblem:(x,y,a,b)=>Math.abs(x-4.5)+Math.abs(y-7.5)<4?b:(x===0||x===9?mx(a,b,.3):a),
  dots:(x,y,a,b)=>(x%3===1&&y%3===1)?b:a
 };
+const NCAPE_KEEP=new Set(['Закат','Шеврон ночи','Звёздная пыль','Сумерки','Крестоносец','Ночной крест','Золотой крест']);
 const NCAPES=[
  ['Королевский синий','border','#1d3a8a','#f5c542'],['Багровый','border','#7a1020','#e8d9a0'],['Изумрудный','border','#0f6b45','#d9f2e6'],['Графит','border','#23252e','#8f9bff'],
  ['Закат','vgrad','#ff7a45','#7b2ff7'],['Океанский бриз','vgrad','#1fb6d6','#13356b'],['Мята','vgrad','#7ee8b0','#157a6b'],['Сумерки','vgrad','#3b2a6b','#0a0a1a'],
@@ -530,14 +563,15 @@ const NCAPES=[
  ['Шеврон огня','chevron','#e63f1c','#ffc247'],['Шеврон льда','chevron','#bfe9ff','#3a8fd9'],['Шеврон леса','chevron','#1f7a3a','#a6e08a'],['Шеврон ночи','chevron','#12122a','#7a5cff'],
  ['Синий алмаз','emblem','#17306b','#59d0ff'],['Рубиновый алмаз','emblem','#4a0d1a','#ff4d6d'],['Золотой алмаз','emblem','#2a2112','#ffd34d'],['Нефритовый алмаз','emblem','#0d3b2e','#6dffb8'],
  ['Красный горошек','dots','#d8262f','#ffffff'],['Звёздная пыль','dots','#0e1330','#e8eaff'],['Бирюзовый горох','dots','#0f8b8d','#d8fffb'],['Лимонный','dots','#f2d21b','#f28c1b']
-].map(([n,p,a,b],i)=>{const A=h2c(a),B=h2c(b);return{id:'n'+String(i+1).padStart(2,'0'),name:n,px:(x,y)=>PAT[p](x,y,A,B)}});
+].map(([n,p,a,b],i)=>{const A=h2c(a),B=h2c(b);return{id:'n'+String(i+1).padStart(2,'0'),name:n,px:(x,y)=>PAT[p](x,y,A,B)}})
+ .filter(d=>NCAPE_KEEP.has(d.name)); // id остаются прежними, поэтому выбранный раньше плащ не «переезжает»
 
 const ACAPES=[
- {name:'Ангельские крылья',wing:'angel',px:(x,y)=>mx([255,255,255],[190,210,255],y/15)},
- {name:'Крылья дракона',wing:'dragon',px:(x,y)=>mx([120,10,20],[40,0,8],y/15)},
- {name:'Крылья летучей мыши',wing:'bat',px:(x,y)=>mx([50,30,80],[12,8,24],y/15)},
- {name:'Крылья феникса',wing:'phoenix',tx:1,px:fireFn},
- {name:'Крылья бабочки',wing:'butterfly',px:(x,y)=>mx([255,122,217],[106,122,255],y/15)},
+ {name:'Ангел',wing:'angel',px:(x,y)=>mx([255,255,255],[190,210,255],y/15)},
+ {name:'Дракон',wing:'dragon',px:(x,y)=>mx([120,10,20],[40,0,8],y/15)},
+ {name:'Летучая мышь',wing:'bat',px:(x,y)=>mx([50,30,80],[12,8,24],y/15)},
+ {name:'Феникс',wing:'phoenix',tx:1,px:fireFn},
+ {name:'Тёмный ангел',wing:'darkangel',tx:1,px:(x,y)=>mx([96,40,170],[6,3,14],y/15)},
  {name:'Золотой нимб',halo:'gold',px:(x,y)=>(x===0||x===9)?[255,215,90]:mx([255,255,255],[255,236,160],y/15)},
  {name:'Тёмный нимб',halo:'dark',px:(x,y)=>mx([60,20,90],[8,4,16],y/15)},
  {name:'Огненный нимб',halo:'fire',tx:1,px:fireFn},
@@ -557,8 +591,11 @@ const ACAPES=[
  hatDef('launcher','Шляпа Espada'),
  hatDef('black','Чёрная шляпа'),
  hatDef('red','Красная шляпа'),
- hatDef('white','Белая шляпа')
+ hatDef('white','Белая шляпа'),
+ {name:'Тёмный дракон',wing:'darkdragon',px:(x,y)=>mx([170,24,18],[12,2,6],y/15)},
+ {name:'Ворон',wing:'raven',px:(x,y)=>mx([58,74,150],[4,5,12],y/15)}
 ].map((d,i)=>({...d,id:'a'+String(i+1).padStart(2,'0')}));
+ACAPES.splice(5,0,...ACAPES.splice(-2)); // новые крылья стоят рядом с остальными, id старых плащей не меняются
 const CAPE_BY={};[...NCAPES,...ACAPES].forEach(d=>CAPE_BY[d.id]=d);
 
 function capeTex(def,t,cv){const g=cv.getContext('2d');if(def.tex){g.clearRect(0,0,64,32);g.drawImage(def.tex,0,0);return}const im=g.createImageData(64,32),d=im.data;
@@ -605,71 +642,236 @@ function drawWing(c,kind,t){const W=c.width,H=c.height,g=c.getContext('2d');g.cl
   g.strokeStyle=mem[2];g.lineWidth=1.6;g.beginPath();for(const tp of tips){g.moveTo(wr.x,wr.y);g.lineTo(tp.x,tp.y)}g.stroke();
   g.lineWidth=2.6;g.beginPath();g.moveTo(h0.x,h0.y);g.lineTo(wr.x,wr.y);g.stroke();
   g.fillStyle=mem[2];g.beginPath();g.moveTo(wr.x-2,wr.y);g.lineTo(wr.x+1,wr.y-H*.07);g.lineTo(wr.x+3,wr.y);g.fill();
- }else{
-  const lobe=(cx,cy,rx,ry,rot,c1,c2)=>{g.save();g.translate(W*cx,H*cy);g.rotate(rot);const gr=g.createLinearGradient(-rx*W,0,rx*W,0);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.beginPath();g.ellipse(0,0,rx*W,ry*H,0,0,Math.PI*2);g.fillStyle=gr;g.fill();g.strokeStyle='#2a1038';g.lineWidth=1.4;g.stroke();g.restore()};
-  lobe(.5,.3,.5,.27,-.28,'#ff7ad9','#6a7aff');lobe(.4,.7,.34,.2,.35,'#ffd27a','#ff7ad9');
-  g.fillStyle='rgba(255,255,255,.85)';[[.74,.2,.07],[.58,.36,.045],[.52,.68,.055],[.3,.74,.04]].forEach(([a,b,r])=>{g.beginPath();g.arc(W*a,H*b,H*r,0,Math.PI*2);g.fill()});
+ }else if(kind==='darkangel'||kind==='raven'){
+  const dk=kind==='darkangel',x0=2,y0=H*.33,pulse=dk?.65+.35*Math.sin(t*2.4):1;
+  const fth=(ang,len,wid,c1,c2,edge,glow,sheen)=>{g.save();g.translate(x0,y0);g.rotate(ang*Math.PI/180);
+   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.3,-wid*1.15,len*.74,-wid*.85);
+   if(dk){g.quadraticCurveTo(len*.95,-wid*.4,len,0);g.quadraticCurveTo(len*.93,wid*.45,len*.72,wid*.8)}
+   else{g.quadraticCurveTo(len*.93,-wid*.7,len*.99,-wid*.35);g.lineTo(len*.9,-wid*.02);g.lineTo(len,wid*.22);g.lineTo(len*.86,wid*.5);g.quadraticCurveTo(len*.8,wid*.75,len*.7,wid*.82)}
+   g.quadraticCurveTo(len*.3,wid*1.1,0,0);g.closePath();
+   const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,c1);if(sheen)gr.addColorStop(.5,sheen);gr.addColorStop(1,c2);g.fillStyle=gr;
+   g.shadowColor=glow;g.shadowBlur=glow?2.5:0;g.fill();g.shadowBlur=0;g.strokeStyle=edge;g.lineWidth=dk?.8:.55;g.stroke();
+   g.strokeStyle=dk?`rgba(190,140,255,${.35*pulse})`:'rgba(150,170,255,.4)';g.lineWidth=.5;g.beginPath();g.moveTo(len*.05,0);g.lineTo(len*.9,0);g.stroke();g.restore()};
+  const E=dk?'rgba(170,100,255,'+(.55+.4*pulse)+')':'rgba(105,128,235,.85)',Gl=dk?'rgba(150,80,255,.9)':'rgba(90,120,255,.75)';
+  const c1=dk?'#2a1450':'#101226',c2=dk?'#07040f':'#020207',sh=dk?null:'#2c3880';
+  const n=dk?7:9;
+  for(let i=n-1;i>=0;i--){const k=i/(n-1),r=dk?0:(hash(i,7)-.5)*6;fth(-20+k*82+r*.6,W*(.8-.22*k),H*(dk?.08:.072),c1,c2,E,Gl,sh)}
+  for(let i=5;i>=0;i--){const k=i/5;fth(-10+k*74+(dk?0:(hash(i,3)-.5)*5),W*.5*(1-.2*k),H*.062,dk?'#1d0e3a':'#090912','#030308',E,'',dk?null:'#1e2766')}
+  for(let i=4;i>=0;i--){const k=i/4;fth(0+k*62,W*.28*(1-.2*k),H*.048,dk?'#35186a':'#10132a','#05050c',E,'',null)}
+  if(dk){g.fillStyle=`rgba(210,170,255,${.5+.4*pulse})`;
+   for(let i=0;i<4;i++){const a=(-26+i*24)*Math.PI/180,l=W*(.9-.07*i);g.beginPath();g.arc(x0+Math.cos(a)*l,y0+Math.sin(a)*l,.9,0,6.3);g.fill()}}
+ }else if(kind==='darkdragon'){
+  const P=(a,b)=>({x:W*a,y:H*b}),sh=P(.03,.34),el=P(.2,.16),wr=P(.4,.1),tips=[P(.98,.08),P(.93,.4),P(.72,.66),P(.46,.84)],bd=P(.06,.72),
+   em=.55+.45*Math.sin(t*2.1);
+  const mid=(a,b)=>{const mx_=(a.x+b.x)/2,my_=(a.y+b.y)/2;return[mx_+(wr.x-mx_)*.34,my_+(wr.y-my_)*.34]};
+  g.beginPath();g.moveTo(sh.x,sh.y);g.quadraticCurveTo(el.x,el.y,wr.x,wr.y);g.lineTo(tips[0].x,tips[0].y);
+  for(let i=0;i<3;i++){const[cx,cy]=mid(tips[i],tips[i+1]);g.quadraticCurveTo(cx,cy,tips[i+1].x,tips[i+1].y)}
+  {const[cx,cy]=mid(tips[3],bd);g.quadraticCurveTo(cx,cy,bd.x,bd.y)}g.closePath();
+  const gr=g.createRadialGradient(wr.x,wr.y,1,wr.x,wr.y,W*.95);gr.addColorStop(0,'#5a0a14');gr.addColorStop(.55,'#2a050b');gr.addColorStop(1,'#080104');
+  g.fillStyle=gr;g.shadowColor='rgba(255,70,20,.9)';g.shadowBlur=3;g.fill();g.shadowBlur=0;
+  g.strokeStyle=`rgba(255,${80+60*em|0},30,.95)`;g.lineWidth=.9;g.stroke();
+  // кости-пальцы и тлеющие прожилки
+  g.lineCap='round';
+  for(const tp of tips){g.strokeStyle='#14040a';g.lineWidth=2;g.beginPath();g.moveTo(wr.x,wr.y);g.lineTo(tp.x,tp.y);g.stroke();
+   g.strokeStyle=`rgba(255,${70+90*em|0},20,${.45+.4*em})`;g.lineWidth=.6;g.beginPath();g.moveTo(wr.x,wr.y);g.lineTo(tp.x,tp.y);g.stroke()}
+  g.strokeStyle='#14040a';g.lineWidth=3;g.beginPath();g.moveTo(sh.x,sh.y);g.quadraticCurveTo(el.x,el.y,wr.x,wr.y);g.stroke();
+  g.strokeStyle=`rgba(255,110,30,${.5+.4*em})`;g.lineWidth=.7;g.beginPath();g.moveTo(sh.x,sh.y);g.quadraticCurveTo(el.x,el.y,wr.x,wr.y);g.stroke();
+  g.strokeStyle=`rgba(255,60,20,${.18+.25*em})`;g.lineWidth=.5;
+  for(let i=0;i<3;i++){const a=tips[i],b=tips[i+1];g.beginPath();g.moveTo(wr.x,wr.y);g.lineTo((a.x+b.x)/2,(a.y+b.y)/2);g.stroke()}
+  // шипы на предплечье и коготь на запястье
+  g.fillStyle='#1c0509';g.strokeStyle='rgba(255,90,30,.8)';g.lineWidth=.5;
+  [[.12,.24],[.26,.13]].forEach(([a,b])=>{g.beginPath();g.moveTo(W*a-1.5,H*b+1);g.lineTo(W*a,H*b-H*.09);g.lineTo(W*a+1.8,H*b+.5);g.closePath();g.fill();g.stroke()});
+  g.beginPath();g.moveTo(wr.x-2,wr.y+1);g.quadraticCurveTo(wr.x-1,wr.y-H*.09,wr.x+3.5,wr.y-H*.07);g.quadraticCurveTo(wr.x+1,wr.y-H*.04,wr.x+2,wr.y+1);g.closePath();g.fill();g.stroke();
  }}
-const WINGP={angel:[16,15,3.2],dragon:[20,12,2.1],bat:[18,16,2.8],phoenix:[14,14,3.6],butterfly:[22,24,4.2]};
+const WINGP={angel:[16,15,3.2],dragon:[20,12,2.1],bat:[18,16,2.8],phoenix:[14,14,3.6],darkangel:[16,14,2.6],darkdragon:[22,13,1.9],raven:[15,17,3.1]};
 const HATN=24;
 const HATS={
- rainbow:{pal:[[255,64,96],[255,140,50],[255,214,72],[255,250,236],[96,200,255],[92,110,255],[170,90,255],[255,90,200]],spread:.7,spd:.1,band:[[255,250,236],[255,214,72],[96,200,255],[255,90,200]],sw:[255,255,255],swp:.45,bands:[[30,33],[62,65]],al:.5,rim:[[255,90,200],[96,200,255],[255,214,72]]},
- launcher:{pal:[[58,70,200],[91,108,255],[143,155,255],[120,84,240]],spread:.5,spd:.12,band:[[210,218,255],[143,155,255]],sw:[235,238,255],swp:.5,bands:[[22,25],[48,50],[53,55]],al:.5,rim:[[143,155,255],[91,108,255]]},
- black:{pal:[[14,14,24],[40,22,62],[16,34,54],[34,16,34]],spread:.45,spd:.08,band:[[226,190,100],[255,222,140]],sw:[170,180,255],swp:.38,bands:[[38,41],[70,71],[86,90]],al:.62,rim:[[226,190,100],[190,200,255]]},
- red:{pal:[[176,16,40],[232,56,42],[136,14,62],[212,30,74]],spread:.5,spd:.1,band:[[255,204,96],[255,228,160]],sw:[255,190,150],swp:.5,bands:[[18,21],[54,63]],al:.52,rim:[[255,204,96],[255,120,100]]},
- white:{pal:[[255,255,255],[255,230,242],[230,242,255],[244,234,255]],spread:.5,spd:.09,band:[[120,150,232],[176,132,232]],sw:[196,222,255],swp:.42,bands:[[26,27],[42,43],[58,59],[74,75]],al:.55,rim:[[170,196,255],[255,190,230]]}
+ rainbow:{pal:[[255,45,170],[255,140,40],[255,236,70],[40,235,255],[80,110,255],[185,75,255]],spread:1,spd:.07,wv:null,swp:.3,al:.5},
+ launcher:{pal:[[70,92,255],[150,118,255],[90,176,255]],spread:.9,spd:.08,wv:[225,230,255],swp:.32,al:.5},
+ black:{pal:[[10,8,20],[26,10,52],[10,8,20]],spread:1,spd:.05,wv:[190,150,255],swp:.3,al:.78},
+ red:{pal:[[205,8,44],[255,28,84],[205,8,44]],spread:1,spd:.06,wv:[255,140,170],swp:.3,al:.55},
+ white:{pal:[[240,245,255],[222,236,255],[240,245,255]],spread:1,spd:.05,wv:[110,200,255],swp:.3,al:.6}
 };
 const hatMix=(st,u)=>{u=(((u%1)+1)%1)*st.length;const i=Math.floor(u),f=u-i;return mx(st[i%st.length],st[(i+1)%st.length],f)};
 const rgb=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+/** Волна света: гребень идёт от верхушки к краю шляпы, цвета плавно переливаются по высоте. */
+const hatCrest=(s,t,h)=>{const f=o=>{let d=s-((t*h.swp+o)%1);d-=Math.round(d);return Math.exp(-(d/.1)*(d/.1))};return Math.min(1,f(0)+.45*f(.5))};
+function hatColor(h,s,t){const b=hatMix(h.pal,s*h.spread-t*h.spd),k=hatCrest(s,t,h),c=mx(b,h.wv||[255,255,255],.72*k);return[c[0],c[1],c[2],Math.min(.96,h.al+.32*k),k]}
 function hatPx(k,x,y,t){const h=HATS[k],rows={5:[4,5],6:[3,6],7:[2,7],8:[1,8],9:[0,9]},r=rows[y];if(!r||x<r[0]||x>r[1])return[0,0,0,0];
- let c=y===9?hatMix(h.band,x/9+t*.1):hatMix(h.pal,x/9*h.spread+t*h.spd);c=mx(c,h.sw,Math.max(0,Math.sin(t*2.2-x*.7-y*.9))*.45);return[c[0],c[1],c[2],205]}
+ const c=hatColor(h,(y-5)/4,t);return[c[0],c[1],c[2],Math.round(c[3]*255)]}
 function hatDef(k,name){return{name,hat:k,tx:1,px:(x,y,t)=>hatPx(k,x,y,t)}}
-const HALOS={gold:{c:'#ffd84a',g:'rgba(255,216,74,.85)'},dark:{c:'#7a3cff',g:'rgba(122,60,255,.85)'},fire:{c:'#ff7a1a',g:'rgba(255,90,0,.9)'}};
+const HALOS={gold:{c:[255,205,60],k:[255,248,205]},dark:{c:[160,80,255],k:[238,220,255]},fire:{c:[255,100,25],k:[255,228,175]}};
+
+
+// ---------- объёмные крылья ----------
+const mkd=c=>{const d=document.createElement('div');d.className=c;return d};
+const WFE=new Set(['angel','phoenix','darkangel','raven']);
+const WPAL={
+ angel:{c0:'#dfe6ff',c1:'#ffffff',c2:'#f0f4ff',edge:'#a4b3e6',barb:'rgba(130,150,220,.5)',quill:'rgba(110,130,190,.9)',glow:'rgba(210,225,255,.9)'},
+ darkangel:{c0:'#3a1c74',c1:'#1b0d3b',c2:'#05030c',edge:'rgba(178,112,255,.95)',barb:'rgba(180,125,255,.4)',quill:'rgba(210,165,255,.85)',glow:'rgba(150,80,255,.95)'},
+ raven:{c0:'#080a18',c1:'#161d52',c2:'#020308',edge:'rgba(80,98,200,.5)',barb:'rgba(120,145,255,.1)',quill:'rgba(120,140,225,.32)',glow:'rgba(70,95,230,.22)',rag:1}
+};
+const wpal=(k,t)=>k==='phoenix'?{c0:'hsl(52,100%,68%)',c1:`hsl(${32+10*Math.sin(t*5)},100%,56%)`,c2:`hsl(${6+12*Math.sin(t*6)},100%,46%)`,edge:'rgba(150,35,8,.9)',barb:'rgba(255,240,150,.5)',quill:'rgba(255,250,200,.85)',glow:'rgba(255,120,20,.8)'}:WPAL[k];
+function featherTex(c,P,k,t){
+ const W=c.width,H=c.height,g=c.getContext('2d'),cy=H/2,w=H*.4;g.clearRect(0,0,W,H);g.lineJoin='round';
+ const path=()=>{g.beginPath();g.moveTo(0,cy);g.quadraticCurveTo(W*.3,cy-w*1.15,W*.74,cy-w*.85);
+  if(P.rag){g.quadraticCurveTo(W*.93,cy-w*.7,W*.99,cy-w*.35);g.lineTo(W*.9,cy-w*.02);g.lineTo(W,cy+w*.22);g.lineTo(W*.86,cy+w*.5);g.quadraticCurveTo(W*.8,cy+w*.75,W*.7,cy+w*.82)}
+  else{g.quadraticCurveTo(W*.95,cy-w*.4,W,cy);g.quadraticCurveTo(W*.93,cy+w*.45,W*.72,cy+w*.8)}
+  g.quadraticCurveTo(W*.3,cy+w*1.1,0,cy);g.closePath()};
+ path();const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,P.c0);gr.addColorStop(.5,P.c1);gr.addColorStop(1,P.c2);g.fillStyle=gr;
+ g.shadowColor=P.glow||'transparent';g.shadowBlur=P.glow?H*.08:0;g.fill();g.shadowBlur=0;
+ g.save();path();g.clip();
+ const sv=g.createLinearGradient(0,cy-w,0,cy+w);sv.addColorStop(0,'rgba(255,255,255,.24)');sv.addColorStop(.5,'rgba(255,255,255,0)');sv.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=sv;g.fillRect(0,0,W,H);
+ g.strokeStyle=P.barb;g.lineWidth=Math.max(.6,H*.012);g.beginPath();const nb=Math.max(8,Math.round(W/8));
+ for(let i=1;i<nb;i++){const x=W*i/nb*.93,r=w*(.95-.45*x/W);g.moveTo(x,cy);g.lineTo(x+W*.14,cy-r);g.moveTo(x,cy);g.lineTo(x+W*.14,cy+r)}
+ g.stroke();g.restore();
+ path();g.strokeStyle=P.edge;g.lineWidth=Math.max(1,H*.026);g.shadowColor=P.glow||'transparent';g.shadowBlur=P.glow?H*.1:0;g.stroke();g.shadowBlur=0;
+ g.strokeStyle=P.quill;g.lineWidth=Math.max(1,H*.032);g.lineCap='round';g.beginPath();g.moveTo(W*.02,cy);g.lineTo(W*.94,cy);g.stroke()}
+function featherSpec(kind,W,H,s){
+ const rv=kind==='raven',n=rv?9:7,out=[];
+ const add=(layer,i,cnt,a0,a1,l0,l1,hw,z)=>{const k=cnt>1?i/(cnt-1):0;out.push({layer,k,ang:a0+k*(a1-a0)+(rv?(hash(i,layer+3)-.5)*5:0),len:W*(l0+(l1-l0)*k),hw:H*hw,z:z*s,tilt:(k-.5)*12-layer*4})};
+ for(let i=n-1;i>=0;i--)add(0,i,n,-20,62,.8,.58,rv?.072:.082,0);
+ for(let i=5;i>=0;i--)add(1,i,6,-10,64,.5,.4,.062,.35);
+ for(let i=4;i>=0;i--)add(2,i,5,0,62,.28,.22,.05,.7);
+ out.forEach((f,i)=>f.i=i);return out}
+const MPAL={
+ dragon:{m:['#d4303a','#7c0e17','#240509'],edge:'#2e0407',bone:['#5a1219','#150509'],glow:'',veins:'rgba(255,170,150,.16)'},
+ bat:{m:['#5a3a8c','#26163f','#0c0716'],edge:'#140b24',bone:['#46336b','#0f0a1a'],glow:'',veins:'rgba(210,180,255,.14)'},
+ darkdragon:{m:['#641018','#2c060c','#080104'],edge:'rgba(255,100,30,.95)',bone:['#4a0e14','#0b0203'],glow:'rgba(255,70,20,.9)',veins:'rgba(255,120,60,.16)',ember:1}};
+function memGeom(kind,W,H,s){
+ const bat=kind==='bat',P=a=>({x:W*a[0],y:H*a[1]});
+ return{kind,W,H,s,sh:P([.03,.34]),el:P(bat?[.22,.15]:[.2,.16]),wr:P([.4,.1]),
+  tips:(bat?[[.97,.12],[.87,.43],[.65,.7],[.4,.88]]:[[.98,.08],[.93,.4],[.72,.66],[.46,.84]]).map(P),bd:P([.06,.72]),deep:bat?.5:.34,ha:bat?12:10}}
+function memPath(g,G,part){const{sh,el,wr,tips,bd,deep}=G,mid=(a,b)=>{const x=(a.x+b.x)/2,y=(a.y+b.y)/2;return[x+(wr.x-x)*deep,y+(wr.y-y)*deep]};
+ g.beginPath();
+ if(part==='arm'){g.moveTo(sh.x,sh.y);g.quadraticCurveTo(el.x,el.y,wr.x,wr.y);g.lineTo(bd.x,bd.y)}
+ else{g.moveTo(wr.x,wr.y);g.lineTo(tips[0].x,tips[0].y);for(let i=0;i<3;i++){const[cx,cy]=mid(tips[i],tips[i+1]);g.quadraticCurveTo(cx,cy,tips[i+1].x,tips[i+1].y)}{const[cx,cy]=mid(tips[3],bd);g.quadraticCurveTo(cx,cy,bd.x,bd.y)}}
+ g.closePath()}
+function memPaint(c,G,part){const g=c.getContext('2d'),M=MPAL[G.kind],wr=G.wr;g.clearRect(0,0,c.width,c.height);g.lineJoin='round';
+ memPath(g,G,part);const gr=g.createRadialGradient(wr.x,wr.y,2,wr.x,wr.y,G.W*.95);gr.addColorStop(0,M.m[0]);gr.addColorStop(.55,M.m[1]);gr.addColorStop(1,M.m[2]);g.fillStyle=gr;
+ g.shadowColor=M.glow||'transparent';g.shadowBlur=M.glow?G.s*.3:0;g.fill();g.shadowBlur=0;
+ g.save();memPath(g,G,part);g.clip();
+ g.strokeStyle=M.veins;g.lineWidth=Math.max(1,G.s*.07);g.beginPath();
+ if(part==='hand'){for(let i=0;i<3;i++){const a=G.tips[i],b=G.tips[i+1];for(const q of[.33,.66]){g.moveTo(wr.x,wr.y);g.lineTo(a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q)}}}
+ else{for(let i=1;i<4;i++){g.moveTo(G.sh.x,G.sh.y);g.lineTo(wr.x+(G.bd.x-wr.x)*i/4,wr.y+(G.bd.y-wr.y)*i/4)}}
+ g.stroke();const sv=g.createLinearGradient(0,0,0,c.height);sv.addColorStop(0,'rgba(255,255,255,.12)');sv.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=sv;g.fillRect(0,0,c.width,c.height);g.restore();
+ memPath(g,G,part);g.strokeStyle=M.edge;g.lineWidth=Math.max(1.2,G.s*.15);g.stroke()}
+function memEmber(c,G){const g=c.getContext('2d'),wr=G.wr;g.clearRect(0,0,c.width,c.height);g.lineCap='round';g.lineJoin='round';
+ g.shadowColor='rgba(255,80,20,1)';g.shadowBlur=G.s*.5;g.strokeStyle='rgba(255,130,40,.95)';g.lineWidth=Math.max(1.4,G.s*.14);memPath(g,G,'hand');g.stroke();
+ g.lineWidth=Math.max(1,G.s*.09);g.strokeStyle='rgba(255,100,25,.8)';g.beginPath();for(const t of G.tips){g.moveTo(wr.x,wr.y);g.lineTo(t.x,t.y)}g.stroke();
+ g.strokeStyle='rgba(255,70,20,.5)';g.lineWidth=Math.max(.8,G.s*.06);g.beginPath();for(let i=0;i<3;i++){const a=G.tips[i],b=G.tips[i+1];g.moveTo(wr.x,wr.y);g.lineTo((a.x+b.x)/2,(a.y+b.y)/2)}g.stroke()}
+/** Кость как два скрещённых конусных плана — выглядит объёмной с любой стороны. */
+function boneEl(x1,y1,x2,y2,th,c1,c2,glow){
+ const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,b=mkd('pt');b.style.transform=`translate3d(${x1}px,${y1}px,0) rotateZ(${a}deg)`;
+ for(const r of[0,90]){const q=document.createElement('div');q.style.cssText=`position:absolute;left:0;top:${-th/2}px;width:${L}px;height:${th}px;background:linear-gradient(180deg,${c1},${c2} 55%,${c1});clip-path:polygon(0 0,100% 40%,100% 60%,0 100%);transform:rotateX(${r}deg)`;
+  if(glow&&r===0){const l=document.createElement('div');l.style.cssText=`position:absolute;left:6%;top:50%;width:88%;height:${Math.max(1,th*.1)}px;background:rgba(255,130,50,.95);box-shadow:0 0 5px ${glow}`;q.appendChild(l)}
+  b.appendChild(q)}
+ return b}
+function memBuild(rig,sd,root){const G=rig.G,s=G.s,M=MPAL[G.kind],S=G.sh,R=p=>({x:p.x-S.x,y:p.y-S.y}),B=(x1,y1,x2,y2,th)=>boneEl(x1,y1,x2,y2,th,M.bone[0],M.bone[1],M.glow);
+ const mk=()=>{const c=document.createElement('canvas');c.width=Math.round(G.W);c.height=Math.round(G.H);c.className='wgc';c.style.cssText=`position:absolute;left:${-S.x}px;top:${-S.y}px;width:${G.W}px;height:${G.H}px`;return c};
+ const armC=mk();memPaint(armC,G,'arm');root.appendChild(armC);
+ const el=R(G.el),wr=R(G.wr);
+ root.appendChild(B(0,0,el.x,el.y,1.4*s));root.appendChild(B(el.x,el.y,wr.x,wr.y,1.1*s));
+ for(const[f,q]of[[.4,0],[.78,0],[.5,1]]){const a=q?el:{x:0,y:0},b=q?wr:el,x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;root.appendChild(B(x,y,x+.35*s,y-1.25*s,.6*s))}
+ const hp=mkd('pt'),hr=mkd('pt'),hi=mkd('pt');hp.style.transform=`translate3d(${wr.x}px,${wr.y}px,0)`;hi.style.transform=`translate3d(${-wr.x}px,${-wr.y}px,0)`;
+ const hC=mk();memPaint(hC,G,'hand');hi.appendChild(hC);
+ if(M.ember){const e=mk();memEmber(e,G);hi.appendChild(e);sd.ember=e}
+ G.tips.forEach((t,i)=>{const p=R(t);hi.appendChild(B(wr.x,wr.y,p.x,p.y,(i?.5:.75)*s));hi.appendChild(B(p.x,p.y,p.x+.45*s,p.y+(i?.5:-.2)*s,.3*s))});
+ hi.appendChild(B(wr.x,wr.y,wr.x+.9*s,wr.y-1.5*s,.7*s));hi.appendChild(B(wr.x+.9*s,wr.y-1.5*s,wr.x+2.1*s,wr.y-1.3*s,.42*s));
+ hr.appendChild(hi);hp.appendChild(hr);root.appendChild(hp);sd.hand=hr}
+function wingBuild(st,def,s,fx){
+ const kind=def.wing,W=15*s,H=13*s,rig={kind,W,H,s,fr:0,sides:[],anim:kind==='phoenix'||kind==='darkangel'};
+ if(WFE.has(kind)){rig.spec=featherSpec(kind,W,H,s);
+  rig.tex=rig.spec.map(f=>{const c=document.createElement('canvas');c.width=Math.max(24,Math.round(f.len*.85));c.height=Math.max(10,Math.round(f.hw*1.7));return c});
+  rig.draw=t=>{const P=wpal(kind,t);rig.tex.forEach((c,i)=>featherTex(c,P,rig.spec[i].k,t))};rig.draw(0)}
+ else rig.G=memGeom(kind,W,H,s);
+ for(const side of[1,-1]){
+  const wrap=mkd('pt');wrap.style.transform=`translate3d(${side*1.2*s}px,${-5.5*s}px,${-3.5*s}px)`;
+  const fl=mkd('pt');fl.style.transform=side<0?'scaleX(-1)':'none';const root=mkd('pt'),sd={root,fts:[]};
+  if(rig.spec){for(const f of rig.spec){const wf=mkd('pt'),ft=mkd('pt'),c=document.createElement('canvas'),tx=rig.tex[f.i];c.width=tx.width;c.height=tx.height;c.className='wgc';
+    ft.style.cssText=`left:0;top:${-f.hw}px;width:${f.len}px;height:${2*f.hw}px;transform-origin:0 50%`;ft.appendChild(c);wf.appendChild(ft);root.appendChild(wf);
+    c.getContext('2d').drawImage(tx,0,0);sd.fts.push({wf,ft,c,f})}}
+  else memBuild(rig,sd,root);
+  fl.appendChild(root);wrap.appendChild(fl);st.appendChild(wrap);rig.sides.push(sd)}
+ fx.wr=rig;wingTick(rig,0)}
+function wingTick(r,t){
+ const[b,a,f]=WINGP[r.kind],th=b+a*Math.sin(t*f);
+ if(r.draw&&r.anim&&(++r.fr%4===0)){r.draw(t);for(const sd of r.sides)for(const o of sd.fts){const g=o.c.getContext('2d');g.clearRect(0,0,o.c.width,o.c.height);g.drawImage(r.tex[o.f.i],0,0)}}
+ for(const sd of r.sides){sd.root.style.transform=`rotateY(${th}deg) rotateZ(-8deg)`;
+  if(sd.fts.length){const fan=1+.05*Math.sin(t*f-.7);
+   for(const o of sd.fts){const F=o.f,lag=7*F.k*Math.sin(t*f-F.k*1.3-F.layer*.4);
+    o.wf.style.transform=`translateZ(${F.z}px) rotateY(${lag}deg)`;o.ft.style.transform=`rotateZ(${F.ang*fan}deg) rotateX(${F.tilt}deg)`}}
+  else if(sd.hand){sd.hand.style.transform=`rotateY(${r.G.ha*Math.sin(t*f-1)}deg)`;if(sd.ember)sd.ember.style.opacity=.35+.65*(.5+.5*Math.sin(t*2.1))}}}
+
+/** Иконки в списке: у крыльев — крылья, у нимбов — нимб, у шляп — шляпа. */
+function iconDraw(cv,def,t){
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2;g.clearRect(0,0,W,H);g.imageSmoothingQuality='high';g.lineJoin='round';g.lineCap='round';
+ if(def.wing){ // два крыла, растущие из плеч: сразу видно, что это крылья
+  const w=document.createElement('canvas');w.width=56;w.height=48;drawWing(w,def.wing,t);
+  const k=1.12,dw=56*k,dh=48*k,y=H*.46-dh/2;
+  g.save();g.shadowColor='rgba(180,190,255,.35)';g.shadowBlur=10;
+  g.drawImage(w,cx-1,y,dw,dh);g.translate(cx+1,0);g.scale(-1,1);g.drawImage(w,0,y,dw,dh);g.restore();
+  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(cx,H*.46-dh*.2,2.4,0,7);g.fill();   // плечевой сустав
+  g.fillStyle='rgba(120,128,160,.55)';g.beginPath();g.moveTo(cx-15,H);g.quadraticCurveTo(cx-15,H*.74,cx,H*.74);g.quadraticCurveTo(cx+15,H*.74,cx+15,H);g.fill();g.beginPath();g.arc(cx,H*.62,H*.1,0,7);g.fill();   // спина
+ }
+ else if(def.halo){ // нимб над головой
+  const hd=HALOS[def.halo],C=a=>`rgba(${hd.c[0]},${hd.c[1]},${hd.c[2]},${a})`,K=a=>`rgba(${hd.k[0]},${hd.k[1]},${hd.k[2]},${a})`,fl=def.halo==='fire'?.85+.15*Math.sin(t*7):1;
+  g.fillStyle='rgba(120,128,160,.5)';g.beginPath();g.arc(cx,H*.6,H*.2,0,7);g.fill();                          // голова
+  g.beginPath();g.moveTo(cx-H*.34,H);g.quadraticCurveTo(cx-H*.34,H*.82,cx,H*.82);g.quadraticCurveTo(cx+H*.34,H*.82,cx+H*.34,H);g.fill(); // плечи
+  const ry=H*.1,y=H*.3;
+  g.lineWidth=7;g.strokeStyle=C(.95*fl);g.shadowColor=C(1);g.shadowBlur=16;g.beginPath();g.ellipse(cx,y,W*.26,ry,0,0,Math.PI*2);g.stroke();
+  g.shadowBlur=5;g.lineWidth=2.4;g.strokeStyle=K(.95);g.stroke();
+ }
+ else if(def.hat){ // шляпа: конус с полями, шнурок и макушка
+  const h=HATS[def.hat],top=H*.14,by=H*.6,rx=W*.37,ry=H*.1,gr=g.createLinearGradient(0,top,0,by);
+  for(let i=0;i<=5;i++){const c=hatColor(h,i/5,t);gr.addColorStop(i/5,rgb(c,Math.min(1,c[3]+.35)))}
+  const rc=hatColor(h,1,t),b=mx(rc,[255,255,255],.3);
+  
+  g.beginPath();g.moveTo(cx,top);g.quadraticCurveTo(cx+rx*.28,by-H*.2,cx+rx,by);g.ellipse(cx,by,rx,ry,0,0,Math.PI);g.quadraticCurveTo(cx-rx*.28,by-H*.2,cx,top);g.closePath();
+  g.fillStyle=gr;g.shadowColor=rgb(b,.9);g.shadowBlur=9;g.fill();
+  g.shadowBlur=0;g.strokeStyle=rgb(b,.9);g.lineWidth=1.4;g.stroke();
+  g.strokeStyle=rgb(b,.28);g.lineWidth=.9;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(cx,top+2);g.quadraticCurveTo(cx+i*rx*.16,by-H*.14,cx+i*rx*.42,by+ry*(1-Math.pow(i/2.6,2))*.9);g.stroke()}
+  g.shadowBlur=6;g.shadowColor=rgb(b,.9);g.fillStyle=rgb(b,.95);g.beginPath();g.arc(cx,top,3,0,7);g.fill();   // макушка
+  g.shadowBlur=6;g.strokeStyle=rgb(b,.95);g.lineWidth=1.8;g.beginPath();g.ellipse(cx,by,rx,ry,0,0,Math.PI*2);g.stroke();
+ }}
 
 function capeBuild(st){SK.fx=null;if(!capeSel)return;const def=CAPE_BY[capeSel];if(!def)return;const s=SK.s;
  const cv=document.createElement('canvas');cv.width=64;cv.height=32;
  const part=document.createElement('div');part.className='pt';part.style.transformOrigin=`0px ${-8*s}px 0px`;
- const cb=def.hat?{el:null,faces:[]}:capeBox();if(cb.el){part.appendChild(cb.el);st.appendChild(part)}
- const fx={def,cv,part:def.hat?null:part,faces:cb.faces,wings:[],halo:null};
- if(def.wing){const W=14*s,H=12*s;
-  for(const side of[1,-1]){const wrap=document.createElement('div');wrap.className='pt';wrap.style.transform=`translate3d(${side*1.2*s}px,${-5.5*s}px,${-3.5*s}px)`;
-   const fl=document.createElement('div');fl.className='pt';fl.style.transform=side<0?'scaleX(-1)':'none';
-   const el=document.createElement('div');el.className='pt';el.style.cssText=`width:${W}px;height:${H}px;left:0;top:${-.28*H}px;transform-origin:0 28%`;
-   const c=document.createElement('canvas');c.width=56;c.height=48;c.className='wgc';el.appendChild(c);fl.appendChild(el);wrap.appendChild(fl);st.appendChild(wrap);
-   drawWing(c,def.wing,0);fx.wings.push({el,c})}}
+ const noBody=def.hat||def.wing;   // у шляп и крыльев нет тела плаща
+ const cb=noBody?{el:null,faces:[]}:capeBox();if(cb.el){part.appendChild(cb.el);st.appendChild(part)}
+ const fx={def,cv,part:noBody?null:part,faces:cb.faces,wings:[],halo:null};
+ if(def.wing)wingBuild(st,def,s,fx);
  if(def.halo){const hd=HALOS[def.halo],R=9*s,el=document.createElement('div');el.className='pt';
-  const ring=document.createElement('div');ring.style.cssText=`position:absolute;left:${-R/2}px;top:${-R/2}px;width:${R}px;height:${R}px;border-radius:50%;box-sizing:border-box;border:${.55*s}px solid ${hd.c};box-shadow:0 0 14px ${hd.g},inset 0 0 10px ${hd.g}`;
-  el.appendChild(ring);st.appendChild(el);fx.halo={el,ring,hd,fire:def.halo==='fire'}}
+  const C=(a)=>`rgba(${hd.c[0]},${hd.c[1]},${hd.c[2]},${a})`,K=(a)=>`rgba(${hd.k[0]},${hd.k[1]},${hd.k[2]},${a})`,bw=.6*s;
+  // неоновая трубка: цветная оболочка со свечением и тонкая светлая жила посередине (без анимации)
+  const ring=document.createElement('div');ring.style.cssText=`position:absolute;left:${-R/2}px;top:${-R/2}px;width:${R}px;height:${R}px;border-radius:50%;box-sizing:border-box;border:${bw}px solid ${C(.95)};box-shadow:0 0 3px ${K(.9)},0 0 8px ${C(1)},0 0 16px ${C(.8)},inset 0 0 5px ${C(.9)},inset 0 0 12px ${C(.45)}`;
+  const D=R-bw,core=document.createElement('div');core.style.cssText=`position:absolute;left:${-D/2}px;top:${-D/2}px;width:${D}px;height:${D}px;border-radius:50%;box-sizing:border-box;border:${.17*s}px solid ${K(.95)};box-shadow:0 0 4px ${K(.8)}`;
+  el.appendChild(ring);el.appendChild(core);st.appendChild(el);fx.halo={el}}
  if(def.hat){const h=HATS[def.hat],N=HATN,R=8.2*s,H=5.2*s,L=Math.hypot(R,H),cw=2*R*Math.sin(Math.PI/N)*1.05,th=Math.atan2(R,H)*180/Math.PI;
   const el=document.createElement('div');el.className='pt';el.style.transform=`translate3d(0px,${-20.8*s}px,0px)`;const fs=[];
   const mk=css=>{const d=document.createElement('div');d.style.cssText='position:absolute;'+css;el.appendChild(d);return d};
-  for(let i=0;i<N;i++)fs.push(mk(`left:${-cw/2}px;top:0;width:${cw}px;height:${L}px;transform-origin:50% 0;transform:rotateY(${i*360/N}deg) rotateX(${th}deg);clip-path:polygon(50% 0,100% 100%,0 100%)`));
-  const rim=mk(`left:${-R}px;top:${-R}px;width:${2*R}px;height:${2*R}px;border-radius:50%;box-sizing:border-box;border:${.45*s}px solid #fff;transform:translate3d(0px,${H}px,0px) rotateX(90deg)`);
-  const R2=R*.9,rim2=mk(`left:${-R2}px;top:${-R2}px;width:${2*R2}px;height:${2*R2}px;border-radius:50%;box-sizing:border-box;border:${.2*s}px solid #fff;transform:translate3d(0px,${H-.1*s}px,0px) rotateX(90deg)`);
-  const beads=[];for(let i=0;i<N/2;i++)beads.push(mk(`left:${-.45*s}px;top:${-.45*s}px;width:${.9*s}px;height:${.9*s}px;border-radius:50%;transform:rotateY(${i*720/N}deg) translate3d(0px,${H}px,${R}px)`));
-  const balls=[0,90].map(r=>mk(`left:${-.8*s}px;top:${-1.5*s}px;width:${1.6*s}px;height:${1.6*s}px;border-radius:50%;transform:rotateY(${r}deg)`));
-  const cords=[],tas=[];
-  for(const sx of[-1,1]){for(const r of[0,90]){cords.push(mk(`left:${sx*4.7*s-.2*s}px;top:${H}px;width:${.4*s}px;height:${7.2*s}px;transform:rotateY(${r}deg)`));
-    tas.push(mk(`left:${sx*4.7*s-.45*s}px;top:${H+6.9*s}px;width:${.9*s}px;height:${.9*s}px;border-radius:50%;transform:rotateY(${r}deg)`))}}
-  st.appendChild(el);fx.hat={h,fs,rim,rim2,beads,balls,cords,tas}}
+  for(let i=0;i<N;i++)fs.push(mk(`left:${-cw/2}px;top:0;width:${cw}px;height:${L}px;transform-origin:50% 0;transform:rotateY(${i*360/N}deg) rotateX(${th}deg);clip-path:polygon(50% 0,100% 100%,0 100%);backface-visibility:hidden`));
+  const rim=mk(`left:${-R}px;top:${-R}px;width:${2*R}px;height:${2*R}px;border-radius:50%;box-sizing:border-box;border:${.4*s}px solid #fff;transform:translate3d(0px,${H}px,0px) rotateX(90deg)`);
+  const RG=R*1.32,glow=mk(`left:${-RG}px;top:${-RG}px;width:${2*RG}px;height:${2*RG}px;border-radius:50%;transform:translate3d(0px,${H}px,0px) rotateX(90deg);pointer-events:none`);
+  st.appendChild(el);fx.hat={h,fs,rim,glow}}
  SK.fx=fx;capeTick(0,true)}
 
 function capeTick(t,force){const fx=SK.fx;if(!fx)return;const s=SK.s,d=fx.def;
  if(fx.part&&(force||d.tx)){capeTex(d,t,fx.cv);for(const[f,r]of fx.faces){const g=f.getContext('2d');g.clearRect(0,0,r[2],r[3]);g.drawImage(fx.cv,r[0],r[1],r[2],r[3],0,0,r[2],r[3])}}
  if(fx.part)fx.part.style.transform=`translate3d(0px,0px,${-2.6*s}px) rotateX(${-6-2.2*Math.sin(t*1.8)}deg) rotateY(180deg)`;
- if(fx.wings.length){const[b,a,f]=WINGP[d.wing],th=b+a*Math.sin(t*f);
-  for(const w of fx.wings){w.el.style.transform=`rotateY(${th}deg) rotateZ(-8deg)`;if(d.wing==='phoenix')drawWing(w.c,'phoenix',t)}}
- if(fx.hat){const Z=fx.hat,h=Z.h;
-  Z.fs.forEach((f,i)=>{const base=hatMix(h.pal,i/HATN*h.spread+t*h.spd),p=((t*h.swp+i*.035)%1)*150-25,al=h.al*(i%2?.9:1.08),bd=rgb(hatMix(h.band,i/HATN+t*.08),.85);
-   let g='transparent 0%';for(const[x0,x1]of h.bands)g+=`,transparent ${x0}%,${bd} ${x0}%,${bd} ${x1}%,transparent ${x1}%`;
-   f.style.background=`linear-gradient(180deg,transparent ${p-14}%,${rgb(h.sw,.5)} ${p}%,transparent ${p+14}%),linear-gradient(180deg,${g},transparent 100%),linear-gradient(90deg,rgba(255,255,255,.22),transparent 7%,transparent 93%,rgba(0,0,0,.18)),repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 4px),repeating-linear-gradient(62deg,rgba(0,0,0,.13) 0 1px,transparent 1px 5px),${rgb(base,al)}`});
-  const rc=hatMix(h.rim,t*.12);Z.rim.style.borderColor=rgb(rc,.95);Z.rim.style.boxShadow=`0 0 12px ${rgb(rc,.7)}`;Z.rim2.style.borderColor=rgb(hatMix(h.band,t*.1+.3),.75);
-  Z.beads.forEach((b,i)=>{b.style.background=`radial-gradient(circle at 35% 30%,#fff,${rgb(hatMix(h.band,i/Z.beads.length+t*.15),1)} 62%)`});
-  const bc=rgb(hatMix(h.band,t*.1),.9),kn=`radial-gradient(circle at 35% 30%,#fff,${bc} 65%)`;Z.cords.forEach(c=>c.style.background=bc);Z.tas.concat(Z.balls).forEach(c=>c.style.background=kn)}
- if(fx.halo){const h=fx.halo;h.el.style.transform=`translate3d(0px,${-18.8*s+3*Math.sin(t*2)}px,${-.3*s}px) rotateX(76deg) rotateY(${6*Math.sin(t*1.6)}deg)`;
-  if(h.fire)h.ring.style.boxShadow=`0 0 ${12+6*Math.sin(t*9)}px ${h.hd.g},inset 0 0 10px ${h.hd.g}`}}
+ if(fx.wr)wingTick(fx.wr,t);
+ if(fx.hat){const Z=fx.hat,h=Z.h,M=26;let g='';
+  for(let k=0;k<M;k++){const q=k/(M-1),c=hatColor(h,q,t);g+=(k?',':'')+`${rgb(c,c[3])} ${(q*100).toFixed(1)}%`}
+  const bg=`linear-gradient(90deg,rgba(255,255,255,.2),transparent 9%,transparent 91%,rgba(255,255,255,.14)),linear-gradient(180deg,${g})`,bg2=`linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12)),${bg}`;
+  Z.fs.forEach((f,i)=>{f.style.background=i%2?bg2:bg});
+  const rc=hatColor(h,1,t),b=mx(rc,[255,255,255],.3),p=rc[4];
+  Z.rim.style.borderColor=rgb(b,.95);Z.rim.style.boxShadow=`0 0 ${8+8*p}px ${rgb(b,.9)},0 0 ${20+14*p}px ${rgb(b,.55)},inset 0 0 8px ${rgb(b,.6)}`;
+  Z.glow.style.background=`radial-gradient(circle,transparent 62%,${rgb(b,.28+.25*p)} 80%,transparent 100%)`}
+ if(fx.halo)fx.halo.el.style.transform=`translate3d(0px,${-18.8*s}px,${-.3*s}px) rotateX(76deg)`;   // нимб неподвижен, только светится
+}
 
-function thumbDraw(cv,def,t){const g=cv.getContext('2d');if(def.tex){g.clearRect(0,0,10,16);g.drawImage(def.tex,1,1,10,16,0,0,10,16);return}const im=g.createImageData(10,16);
+function thumbDraw(cv,def,t){if(def.wing||def.halo||def.hat){iconDraw(cv,def,t);return}const g=cv.getContext('2d');if(def.tex){g.clearRect(0,0,10,16);g.drawImage(def.tex,1,1,10,16,0,0,10,16);return}const im=g.createImageData(10,16);
  for(let y=0;y<16;y++)for(let x=0;x<10;x++){const c=def.px(x,y,t),i=(y*10+x)*4;im.data[i]=c[0];im.data[i+1]=c[1];im.data[i+2]=c[2];im.data[i+3]=c[3]==null?255:c[3]}
  g.putImageData(im,0,0)}
 function thumbTick(t){if(!SK.thumbs||!SK.thumbs.length)return;SK.fr=(SK.fr||0)+1;if(SK.fr%3)return;for(const o of SK.thumbs)thumbDraw(o.cv,o.def,t)}
@@ -681,7 +883,7 @@ function capesRender(){const box=$('cpgrid');box.textContent='';SK.thumbs=[];
  none.append(nx,nl);none.onclick=()=>capeSelect('',true);box.appendChild(none);
  if(cpTab==='u'){const up=document.createElement('div');up.className='cp';const pl=document.createElement('div');pl.className='plus';pl.textContent='+';const ul=document.createElement('small');ul.dataset.t='cp_up';ul.textContent=T[L].cp_up.replace('⬆ ','');up.append(pl,ul);up.onclick=()=>$('cpfile').click();box.appendChild(up)}
  for(const def of(cpTab==='n'?NCAPES:cpTab==='a'?ACAPES:CUSTOM)){const e=document.createElement('div');e.className='cp'+(capeSel===def.id?' on':'');e.dataset.id=def.id;e.title=def.name;
-  const cv=document.createElement('canvas');cv.width=10;cv.height=16;thumbDraw(cv,def,0);if(def.tx)SK.thumbs.push({cv,def});
+  const cv=document.createElement('canvas'),ic=def.wing||def.halo||def.hat;cv.width=ic?128:10;cv.height=ic?96:16;if(ic){cv.style.imageRendering='auto';cv.style.width='66px';cv.style.height='49px'}thumbDraw(cv,def,0);if(def.tx)SK.thumbs.push({cv,def});
   const sm=document.createElement('small');sm.textContent=def.name;e.append(cv,sm);
   const tag=def.wing?'cp_w':def.halo?'cp_h':def.hat?'cp_hat':null;if(tag){const i=document.createElement('i');i.dataset.t=tag;i.textContent=T[L][tag];e.appendChild(i)}
   if(def.custom){const x=document.createElement('b');x.className='cdel';x.textContent='✕';x.onclick=ev=>{ev.stopPropagation();customDel(def.id)};e.appendChild(x)}
@@ -700,6 +902,19 @@ $('cpbtn').onclick=()=>cpOpen(!cpIsOpen);
 $('cpclose').onclick=()=>cpOpen(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')cpOpen(false)});
 const CUSTOM=[];let cpMsgT=0;
+function cosmeticPayload(){
+ const def=capeSel&&CAPE_BY[capeSel];if(!def)return{id:''};
+ const p={id:def.id,name:def.name},png=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c);return c.toDataURL('image/png').split(',')[1]};
+ if(def.wing){p.type='wings';p.kind=def.wing;const w=WINGP[def.wing];p.params={base:w[0],amp:w[1],freq:w[2]};p.png=png(224,192,c=>drawWing(c,def.wing,0))}   // текстура одного (правого) крыла
+ else if(def.halo){p.type='halo';p.kind=def.halo;p.params=HALOS[def.halo]}
+ else if(def.hat){p.type='hat';p.kind=def.hat;p.params={...HATS[def.hat],segments:HATN}}
+ else{p.type='cape';p.animated=!!def.tx;p.png=png(64,32,c=>capeTex(def,0,c))}
+ return p}
+function cpOk(t){const h=$('cphint');h.textContent=t;h.style.color='#7ee8a8';clearTimeout(cpMsgT);cpMsgT=setTimeout(()=>{h.textContent=T[L].cp_hint;h.style.color=''},4000)}
+$('cpapply').onclick=async()=>{
+ try{const r=await api.cosmeticsApply({version:$('ver').value,item:cosmeticPayload()});
+  if(!r||!r.ok)cpMsg(T[L].cp_ap_fail+(r&&r.err?': '+r.err:''));else cpOk(!capeSel?T[L].cp_ap_none:r.running?T[L].cp_ap_run:T[L].cp_ap_ok)
+ }catch(e){cpMsg(T[L].cp_ap_fail)}};
 function cpMsg(t){const h=$('cphint');h.textContent=t;h.style.color='#ff8a97';clearTimeout(cpMsgT);cpMsgT=setTimeout(()=>{h.textContent=T[L].cp_hint;h.style.color=''},3500)}
 function capeNormalize(im){const w=im.width,h=im.height;if(!((w===22&&h===17)||(w>=64&&w%64===0&&h*2===w)))return null;
  const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
