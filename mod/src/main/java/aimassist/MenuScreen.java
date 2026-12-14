@@ -151,7 +151,7 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new Slider(cx, y, cw, "Размер текста чата", 50, 100, 1, c.chatScale, "%", v -> c.chatScale = v));
             }
             default -> {
-                addRenderableWidget(toggle(cx, y, cw, "Авто-броня", () -> c.autoArmor, v -> c.autoArmor = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Кнопка «Н» в инвентаре (надеть броню)", () -> c.armorButton, v -> c.armorButton = v)); y += 24;
                 addRenderableWidget(toggle(cx, y, cw, "Лучшее оружие", () -> c.autoWeapon, v -> c.autoWeapon = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Слот оружия", 1, 9, 1, c.weaponSlot, "", v -> c.weaponSlot = (int) v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.invDelay, " тик", v -> c.invDelay = (int) v)); y += 24;

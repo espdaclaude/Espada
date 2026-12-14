@@ -52,7 +52,8 @@ public class Aim {
         // автототем
         boolean autoTotem = true; String totemMode = "always"; double totemHp = 10; int totemDelay = 3;
         // менеджер инвентаря
-        boolean autoArmor = true, autoWeapon = true; int weaponSlot = 1, invDelay = 5;
+        boolean armorButton = true, autoWeapon = true;   // armorButton: кнопка «Н» в инвентаре (лучшая броня по нажатию)
+         int weaponSlot = 1, invDelay = 5;
         boolean chestButtons = true; int chestDelay = 1;  // кнопки в сундуке (сложить / лучшее / фасовка) и пауза между действиями, тики
         int chestApples = 15, chestPearls = 16, chestPotions = 0;  // «Лучшее» добирает до этого числа яблок и перлов; зелий 0 — все
         java.util.Map<String, Integer> layout = new java.util.HashMap<>();
@@ -129,7 +130,7 @@ public class Aim {
     static void status() {
         say((allowed(Minecraft.getInstance()) ? "" : "§cсервер не в списке, мод выключен§r ") + String.format("наводка: %s, триггер: " + (cfg.trigger ? (comboMode() ? "комбо" : "хиты") : "выкл") + ", тотем: %s, инвентарь: %s, круг %.0f°, сила %.2f, дистанция %.1f",
             cfg.enabled ? "вкл" : "выкл", cfg.autoTotem ? "вкл" : "выкл",
-            (cfg.autoArmor || cfg.autoWeapon) ? "вкл" : "выкл", cfg.radius, cfg.smooth, cfg.range));
+            cfg.autoWeapon ? "вкл" : "выкл", cfg.radius, cfg.smooth, cfg.range));
     }
 
     /** Углы (yaw, pitch) от глаз игрока до точки на теле цели. */
@@ -179,22 +180,10 @@ public class Aim {
         return false;
     }
 
-    /** Менеджер инвентаря: броня, лучшее оружие, своя раскладка хотбара. По одному действию за вызов. */
+    /** Менеджер инвентаря: лучшее оружие, своя раскладка хотбара (броня — по кнопке в инвентаре, см. ArmorButton). По одному действию за вызов. */
     static void manage(Minecraft mc) {
         LocalPlayer p = mc.player;
         var inv = p.getInventory();
-        if (cfg.autoArmor) {
-            String[] suf = {"_helmet", "_chestplate", "_leggings", "_boots"};
-            for (int k = 0; k < 4; k++) {
-                if (!p.inventoryMenu.getSlot(5 + k).getItem().isEmpty()) continue;
-                int bi = -1, bs = 0;
-                for (int i = 0; i < 36; i++) {
-                    String n = id(inv.getItem(i));
-                    if (n.endsWith(suf[k])) { int sc = armorScore(n); if (sc > bs) { bs = sc; bi = i; } }
-                }
-                if (bi >= 0) { click(mc, screenSlot(bi), 0, ClickType.QUICK_MOVE); return; }
-            }
-        }
         if (cfg.layout != null)
             for (var e : cfg.layout.entrySet()) {
                 int slot = (int) Mth.clamp(e.getValue() - 1, 0, 8);
@@ -253,6 +242,7 @@ public class Aim {
         if (mc.player == null || mc.level == null) return;
         target = null;
         ChestTools.tick(mc);
+        ArmorButton.tick(mc);
         if (++t % 20 == 0) pollCfg();
         if (!allowed(mc)) return;
         if (mc.screen == null) {
