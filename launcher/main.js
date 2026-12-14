@@ -459,7 +459,7 @@ function notesText(n) {
     .replace(/<li[^>]*>/gi, '• ').replace(/<\/(li|p|h\d|div|ul|ol)>/gi, '\n').replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
-    .replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500);
+    .replace(/\n{3,}/g, '\n\n').trim().slice(0, 4000);
 }
 const sendUpd = d => win && !win.isDestroyed() && win.webContents.send('update', d);
 ipcMain.handle('appInfo', () => ({ version: app.getVersion(), packaged: app.isPackaged }));

@@ -34,7 +34,6 @@ public class Aim {
         double smooth = 0.35;         // сила наводки за тик, 0.05–1
         double range = 6;             // макс. дистанция, блоки
         boolean onlyOnAttack = false; // наводиться только пока зажата кнопка атаки
-        boolean showCircle = true;
         boolean customTitle = true;   // главное меню Espada вместо ванильного
         // интерфейс: прочность брони у хотбара и компактный чат
         boolean armorHud = true;
@@ -47,13 +46,17 @@ public class Aim {
         boolean triggerHold = false; int triggerButton = 3;
         double triggerCooldown = 1.0;  // «Хиты»: готовность удара; 1.0 = полный урон и крит (0.9 — порог крита, ниже урон режется)
         double comboCooldown = 0.8;    // «Комбо»: мин. готовность удара; у меча к концу кадров неуязвимости (10 тиков) она ≈ 0.8
+        // активация кнопкой: пока не нажата armKey (GLFW-код, 71 = G), наводка и триггербот не работают; убили цель — снова выключаются
+        boolean armGate = true; int armKey = GLFW.GLFW_KEY_G; boolean armDisarm = true, armBadge = true;
+        // окно цели: HP противника, по которому ударили (thudPos: tl, tr, bl, br; thudHold — сколько секунд держится после удара)
+        boolean thud = true; String thudPos = "tl"; double thudHold = 8;
         // узор на цели (визуальные эффекты)
         boolean targetFx = true; String fxPattern = "radar"; String fxColor = "#8f9bff"; double fxAlpha = 0.9; boolean fxRainbow = false; boolean fxMulti = true; double fxHold = 15;  // сколько секунд эмблема держится после удара
         // автототем
+        boolean totemHud = true;   // счётчик тотемов у хотбара
         boolean autoTotem = true; String totemMode = "always"; double totemHp = 10; int totemDelay = 3;
         // менеджер инвентаря
-        boolean armorButton = true, autoWeapon = true;   // armorButton: кнопка «Н» в инвентаре (лучшая броня по нажатию)
-         int weaponSlot = 1, invDelay = 5;
+        boolean autoArmor = true, autoWeapon = true; int weaponSlot = 1, invDelay = 5;
         boolean chestButtons = true; int chestDelay = 1;  // кнопки в сундуке (сложить / лучшее / фасовка) и пауза между действиями, тики
         int chestApples = 15, chestPearls = 16, chestPotions = 0;  // «Лучшее» добирает до этого числа яблок и перлов; зелий 0 — все
         java.util.Map<String, Integer> layout = new java.util.HashMap<>();
@@ -130,7 +133,8 @@ public class Aim {
     static void status() {
         say((allowed(Minecraft.getInstance()) ? "" : "§cсервер не в списке, мод выключен§r ") + String.format("наводка: %s, триггер: " + (cfg.trigger ? (comboMode() ? "комбо" : "хиты") : "выкл") + ", тотем: %s, инвентарь: %s, круг %.0f°, сила %.2f, дистанция %.1f",
             cfg.enabled ? "вкл" : "выкл", cfg.autoTotem ? "вкл" : "выкл",
-            cfg.autoWeapon ? "вкл" : "выкл", cfg.radius, cfg.smooth, cfg.range));
+            (cfg.autoArmor || cfg.autoWeapon) ? "вкл" : "выкл", cfg.radius, cfg.smooth, cfg.range));
+        if (cfg.armGate) say("активация [" + keyName(cfg.armKey) + "]: " + (armed ? "включена" : "выключена"));
     }
 
     /** Углы (yaw, pitch) от глаз игрока до точки на теле цели. */
@@ -166,12 +170,46 @@ public class Aim {
         return 0;
     }
 
-    /** Автототем: кладёт тотем в левую руку. Возвращает true, если сделал действие. */
+    static long lastTotemT, lastHurtT;
+    static int lastTotemCount = -1;
+
+    /** Сколько тотемов у игрока: в инвентаре и в левой руке. */
+    static int totemCount(LocalPlayer p) {
+        int n = p.getOffhandItem().is(Items.TOTEM_OF_UNDYING) ? p.getOffhandItem().getCount() : 0;
+        for (int i = 0; i < 36; i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(Items.TOTEM_OF_UNDYING)) n += s.getCount();
+        }
+        return n;
+    }
+
+    /** Предупреждение в экшн-баре: тотем сработал (количество упало сразу после урона) или тотемы закончились. */
+    static void totemWatch(Minecraft mc) {
+        if (!cfg.autoTotem) { lastTotemCount = -1; return; }
+        LocalPlayer p = mc.player;
+        if (p.hurtTime > 0) lastHurtT = t;
+        int n = totemCount(p);
+        if (lastTotemCount > 0 && n < lastTotemCount && mc.screen == null && t - lastHurtT <= 10)
+            p.displayClientMessage(Component.literal(n == 0 ? "§cТотемы закончились!" : "§eТотем сработал · осталось §f" + n), true);
+        lastTotemCount = n;
+    }
+
+    /**
+     * Автототем: кладёт тотем в левую руку. Возвращает true, если сделал действие.
+     * «Всегда» — держит тотем в руке постоянно; «При низком HP» — когда HP (с поглощением) не больше порога
+     * или когда падение скорее всего убьёт (урон ≈ высота − 3). Пока вы едите или пьёте из левой руки, тотем не подкладывается
+     * (если HP не критичный), чтобы не сбить использование.
+     */
     static boolean totem(Minecraft mc) {
         if (!cfg.autoTotem) return false;
         LocalPlayer p = mc.player;
         if (p.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) return false;
-        if (!"always".equals(cfg.totemMode) && p.getHealth() + p.getAbsorptionAmount() > cfg.totemHp) return false;
+        double hp = p.getHealth() + p.getAbsorptionAmount();
+        if (!"always".equals(cfg.totemMode)) {
+            boolean fall = !p.onGround() && p.fallDistance > 3 && p.fallDistance - 3 >= hp - 1;
+            if (hp > cfg.totemHp && !fall) return false;
+        }
+        if (p.isUsingItem() && p.getUsedItemHand() == InteractionHand.OFF_HAND && hp > 6) return false;
         for (int i = 0; i < 36; i++)
             if (p.getInventory().getItem(i).is(Items.TOTEM_OF_UNDYING)) {
                 click(mc, screenSlot(i), 40, ClickType.SWAP);
@@ -180,10 +218,22 @@ public class Aim {
         return false;
     }
 
-    /** Менеджер инвентаря: лучшее оружие, своя раскладка хотбара (броня — по кнопке в инвентаре, см. ArmorButton). По одному действию за вызов. */
+    /** Менеджер инвентаря: броня, лучшее оружие, своя раскладка хотбара. По одному действию за вызов. */
     static void manage(Minecraft mc) {
         LocalPlayer p = mc.player;
         var inv = p.getInventory();
+        if (cfg.autoArmor) {
+            String[] suf = {"_helmet", "_chestplate", "_leggings", "_boots"};
+            for (int k = 0; k < 4; k++) {
+                if (!p.inventoryMenu.getSlot(5 + k).getItem().isEmpty()) continue;
+                int bi = -1, bs = 0;
+                for (int i = 0; i < 36; i++) {
+                    String n = id(inv.getItem(i));
+                    if (n.endsWith(suf[k])) { int sc = armorScore(n); if (sc > bs) { bs = sc; bi = i; } }
+                }
+                if (bi >= 0) { click(mc, screenSlot(bi), 0, ClickType.QUICK_MOVE); return; }
+            }
+        }
         if (cfg.layout != null)
             for (var e : cfg.layout.entrySet()) {
                 int slot = (int) Mth.clamp(e.getValue() - 1, 0, 8);
@@ -196,6 +246,68 @@ public class Aim {
             for (int i = 0; i < 36; i++) { int sc = weaponScore(id(inv.getItem(i))); if (sc > wbest) { wbest = sc; wi = i; } }
             if (wi >= 0 && wi != ws()) swapHotbar(mc, wi, ws());
         }
+    }
+
+    // ---------- активация кнопкой ----------
+    static boolean armed, armKeyWas, killDone;
+    /** Последний игрок, которого вы ударили (id и имя, чтобы не держать серверную копию сущности). */
+    static volatile int lastHitId = -1;
+    static volatile String lastHitName = "";
+    static volatile long lastHitMs;
+
+    /** Наводка и триггербот работают: кнопка-активатор выключена в настройках или уже нажата. */
+    static boolean active() { return !cfg.armGate || armed; }
+
+    static void noteHit(Entity e) {
+        if (!(e instanceof Player)) return;
+        lastHitId = e.getId();
+        lastHitName = e.getName().getString();
+        lastHitMs = System.currentTimeMillis();
+        killDone = false;
+    }
+
+    static Player lastHitPlayer(Minecraft mc) {
+        if (mc.level == null || lastHitId < 0) return null;
+        return mc.level.getEntity(lastHitId) instanceof Player p ? p : null;
+    }
+
+    static void setArmed(Minecraft mc, boolean on, String why) {
+        armed = on;
+        if (on) killDone = true;   // старую цель не отслеживаем; следить начнём с нового удара
+        if (mc.player != null)
+            mc.player.displayClientMessage(Component.literal(on ? "§dEspada §a● активна" : "§dEspada §7○ выключена" + (why == null ? "" : " §8(" + why + ")")), true);
+    }
+
+    /** Нажатие кнопки-активатора переключает режим; после убийства цели (или вашей смерти) он выключается сам. */
+    static void armTick(Minecraft mc) {
+        boolean down = false;
+        if (cfg.armGate && mc.screen == null && cfg.armKey > 0) {
+            long w = GLFW.glfwGetCurrentContext();
+            down = w != 0L && GLFW.glfwGetKey(w, cfg.armKey) == GLFW.GLFW_PRESS;
+        }
+        if (down && !armKeyWas) setArmed(mc, !armed, null);
+        armKeyWas = down;
+        if (!armed) return;
+        if (mc.player.isDeadOrDying()) { setArmed(mc, false, "вы погибли"); return; }
+        if (cfg.armDisarm && !killDone && System.currentTimeMillis() - lastHitMs < 20000) {
+            Player v = lastHitPlayer(mc);
+            if (v != null && v.isDeadOrDying()) { killDone = true; setArmed(mc, false, "цель убита"); }
+        }
+    }
+
+    static String keyName(int k) {
+        if ((k >= 65 && k <= 90) || (k >= 48 && k <= 57)) return String.valueOf((char) k);
+        if (k >= 290 && k <= 301) return "F" + (k - 289);
+        if (k >= 320 && k <= 329) return "Num " + (k - 320);
+        return switch (k) {
+            case 32 -> "Пробел"; case 258 -> "Tab"; case 280 -> "Caps Lock"; case 259 -> "Backspace"; case 257 -> "Enter";
+            case 340 -> "L Shift"; case 344 -> "R Shift"; case 341 -> "L Ctrl"; case 345 -> "R Ctrl"; case 342 -> "L Alt"; case 346 -> "R Alt";
+            case 96 -> "`"; case 45 -> "-"; case 61 -> "="; case 91 -> "["; case 93 -> "]"; case 92 -> "\\"; case 59 -> ";";
+            case 39 -> "'"; case 44 -> ","; case 46 -> "."; case 47 -> "/";
+            case 260 -> "Insert"; case 261 -> "Delete"; case 268 -> "Home"; case 269 -> "End"; case 266 -> "Page Up"; case 267 -> "Page Down";
+            case 262 -> "→"; case 263 -> "←"; case 264 -> "↓"; case 265 -> "↑";
+            default -> "Клавиша " + k;
+        };
     }
 
     static boolean comboMode() { return "combo".equals(cfg.triggerMode); }
@@ -216,7 +328,7 @@ public class Aim {
      * а удар не пропадает впустую внутри кадров неуязвимости.
      */
     static void trigger(Minecraft mc) {
-        if (!cfg.trigger) return;
+        if (!cfg.trigger || !active()) return;
         if (cfg.triggerHold && !holdDown()) return;   // режим «по удержанию»: без зажатой кнопки не бьёт
         LocalPlayer p = mc.player;
         boolean combo = comboMode();
@@ -239,18 +351,25 @@ public class Aim {
     }
 
     static void tick(Minecraft mc) {
-        if (mc.player == null || mc.level == null) return;
+        if (mc.player == null || mc.level == null) { armed = false; lastHitId = -1; return; }
         target = null;
         ChestTools.tick(mc);
-        ArmorButton.tick(mc);
         if (++t % 20 == 0) pollCfg();
         if (!allowed(mc)) return;
+        armTick(mc);
+        totemWatch(mc);
         if (mc.screen == null) {
-            boolean acted = t % Math.max(1, cfg.totemDelay) == 0 && totem(mc);
+            // первое действие тотема — сразу, как только он нужен; дальше с паузой totemDelay тиков
+            boolean acted = t - lastTotemT >= Math.max(1, cfg.totemDelay) && totem(mc);
+            if (acted) lastTotemT = t;
             if (!acted && t % Math.max(1, cfg.invDelay) == 0) manage(mc);
-            trigger(mc);
         }
-        if (!cfg.enabled || mc.screen != null) return;
+        aim(mc);                                  // сначала наводка, потом триггербот: он бьёт уже по свежему повороту камеры
+        if (mc.screen == null) trigger(mc);
+    }
+
+    static void aim(Minecraft mc) {
+        if (!cfg.enabled || mc.screen != null || !active()) return;
         if (cfg.onlyOnAttack && !mc.options.keyAttack.isDown()) return;
 
         LocalPlayer p = mc.player;
@@ -270,21 +389,5 @@ public class Aim {
         float k = (float) Mth.clamp(cfg.smooth, 0.05, 1.0);
         p.setYRot(Mth.rotLerp(k, p.getYRot(), bestA[0]));
         p.setXRot(Mth.lerp(k, p.getXRot(), bestA[1]));
-    }
-
-    /** Рисует круг вокруг прицела, чтобы видеть зону наводки. */
-    static void drawCircle(GuiGraphics g, DeltaTracker dt) {
-        if (!cfg.enabled || !cfg.showCircle) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.screen != null || !allowed(mc)) return;
-        double fov = mc.options.fov().get();
-        int w = g.guiWidth(), h = g.guiHeight();
-        double r = Math.tan(Math.toRadians(Math.min(cfg.radius, 80))) / Math.tan(Math.toRadians(fov) / 2) * (h / 2.0);
-        int n = Math.max(48, (int) (r * 2));
-        for (int i = 0; i < n; i++) {
-            double a = 2 * Math.PI * i / n;
-            int x = (int) Math.round(w / 2.0 + Math.cos(a) * r), y = (int) Math.round(h / 2.0 + Math.sin(a) * r);
-            g.fill(x, y, x + 1, y + 1, 0xCCFF8FB8);
-        }
     }
 }

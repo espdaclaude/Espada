@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Состояние надетой брони в процентах: колонка справа от хотбара (видна и при открытом инвентаре). */
 public class ArmorHud {
@@ -26,19 +27,25 @@ public class ArmorHud {
     }
 
     static void draw(GuiGraphics g, DeltaTracker dt) {
-        if (!Aim.cfg.armorHud) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
         var font = mc.font;
         int w = g.guiWidth(), h = g.guiHeight();
         int shown = 0;
-        for (EquipmentSlot sl : SLOTS) if (percent(mc.player.getItemBySlot(sl)) >= 0) shown++;
-        if (shown == 0) return;
+        if (Aim.cfg.armorHud) for (EquipmentSlot sl : SLOTS) if (percent(mc.player.getItemBySlot(sl)) >= 0) shown++;
+        boolean tot = Aim.cfg.autoTotem && Aim.cfg.totemHud;
+        if (shown == 0 && !tot) return;
 
         // справа от хотбара (с запасом под индикатор атаки), чтобы не пересекаться с чатом слева
         int x = w / 2 + 91 + 30;
-        int y = h - 2 - 16 * shown;
-        for (EquipmentSlot sl : SLOTS) {
+        int y = h - 2 - 16 * (shown + (tot ? 1 : 0));
+        if (tot) {   // счётчик тотемов над бронёй
+            int n = Aim.totemCount(mc.player);
+            g.renderItem(new ItemStack(Items.TOTEM_OF_UNDYING), x, y);
+            g.drawString(font, "x" + n, x + 19, y + 4, n == 0 ? 0xFFFF5555 : n == 1 ? 0xFFFFE066 : 0xFF7CFC7C, true);
+            y += 16;
+        }
+        if (Aim.cfg.armorHud) for (EquipmentSlot sl : SLOTS) {
             ItemStack s = mc.player.getItemBySlot(sl);
             int pct = percent(s);
             if (pct < 0) continue;

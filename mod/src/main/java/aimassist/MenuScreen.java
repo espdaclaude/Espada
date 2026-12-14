@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -15,7 +16,7 @@ import java.util.function.DoubleConsumer;
 public class MenuScreen extends Screen {
     private final Screen parent;
     private static int tab = 0;
-    private static final String[] TABS = {"Наводка", "Триггербот", "Автототем", "Инвентарь", "Узор", "Интерфейс"};
+    private static final String[] TABS = {"Наводка", "Триггербот", "Автототем", "Инвентарь", "Узор", "Интерфейс", "Активация", "Цель (HP)"};
 
     public MenuScreen(Screen parent) {
         super(Component.literal("Espada"));
@@ -72,6 +73,12 @@ public class MenuScreen extends Screen {
         return new float[]{h, max == 0 ? 0 : d / max};
     }
     private float fhue, fsat;
+    private boolean capturing;   // ждём нажатия кнопки-активатора
+    private Button keyBtn;
+
+    private Component keyLabel() {
+        return Component.literal(capturing ? "Нажмите кнопку…  (Esc — отмена)" : "Кнопка: " + Aim.keyName(Aim.cfg.armKey));
+    }
 
     private void applyFxColor() {
         int rgb = Mth.hsvToRgb(fhue / 360f, fsat, 1f) & 0xFFFFFF;
@@ -82,6 +89,7 @@ public class MenuScreen extends Screen {
     @Override
     protected void init() {
         Aim.Cfg c = Aim.cfg;
+        capturing = false;
         int x0 = this.width / 2 - 170, top = Math.max(40, this.height / 2 - 90), cx = x0 + 104, cw = 236;
 
         for (int i = 0; i < TABS.length; i++) {
@@ -98,7 +106,6 @@ public class MenuScreen extends Screen {
         switch (tab) {
             case 0 -> {
                 addRenderableWidget(toggle(cx, y, cw, "Автонаводка", () -> c.enabled, v -> c.enabled = v)); y += 24;
-                addRenderableWidget(toggle(cx, y, cw, "Показывать круг", () -> c.showCircle, v -> c.showCircle = v)); y += 24;
                 addRenderableWidget(toggle(cx, y, cw, "Только при атаке", () -> c.onlyOnAttack, v -> c.onlyOnAttack = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Радиус круга", 1, 45, 1, c.radius, "°", v -> c.radius = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Сила наводки", 5, 100, 1, c.smooth * 100, "%", v -> c.smooth = v / 100)); y += 24;
@@ -126,7 +133,8 @@ public class MenuScreen extends Screen {
                     b.setMessage(Component.literal("Режим: " + ("always".equals(c.totemMode) ? "всегда" : "при низком HP")));
                 }).bounds(cx, y, cw, 20).build()); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "HP не больше", 1, 40, 1, c.totemHp, "", v -> c.totemHp = v)); y += 24;
-                addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.totemDelay, " тик", v -> c.totemDelay = (int) v));
+                addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.totemDelay, " тик", v -> c.totemDelay = (int) v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Счётчик тотемов (HUD)", () -> c.totemHud, v -> c.totemHud = v));
             }
             case 4 -> {
                 float[] fs = hueSat(TargetFx.parse(c.fxColor));
@@ -150,8 +158,23 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new Slider(cx, y, cw, "Высота чата", 20, 100, 1, c.chatHeight, "%", v -> c.chatHeight = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Размер текста чата", 50, 100, 1, c.chatScale, "%", v -> c.chatScale = v));
             }
+            case 6 -> {
+                addRenderableWidget(toggle(cx, y, cw, "Активация кнопкой", () -> c.armGate, v -> c.armGate = v)); y += 24;
+                keyBtn = Button.builder(keyLabel(), b -> { capturing = true; b.setMessage(keyLabel()); }).bounds(cx, y, cw, 20).build();
+                addRenderableWidget(keyBtn); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Выкл. после убийства цели", () -> c.armDisarm, v -> c.armDisarm = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Значок статуса", () -> c.armBadge, v -> c.armBadge = v));
+            }
+            case 7 -> {
+                addRenderableWidget(toggle(cx, y, cw, "Окно цели (HP)", () -> c.thud, v -> c.thud = v)); y += 24;
+                addRenderableWidget(Button.builder(Component.literal("Угол: " + TargetHud.posName(c.thudPos)), b -> {
+                    c.thudPos = TargetHud.nextPos(c.thudPos);
+                    b.setMessage(Component.literal("Угол: " + TargetHud.posName(c.thudPos)));
+                }).bounds(cx, y, cw, 20).build()); y += 24;
+                addRenderableWidget(new Slider(cx, y, cw, "Держится после удара", 2, 30, 1, c.thudHold, " с", v -> c.thudHold = v));
+            }
             default -> {
-                addRenderableWidget(toggle(cx, y, cw, "Кнопка «Н» в инвентаре (надеть броню)", () -> c.armorButton, v -> c.armorButton = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Авто-броня", () -> c.autoArmor, v -> c.autoArmor = v)); y += 24;
                 addRenderableWidget(toggle(cx, y, cw, "Лучшее оружие", () -> c.autoWeapon, v -> c.autoWeapon = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Слот оружия", 1, 9, 1, c.weaponSlot, "", v -> c.weaponSlot = (int) v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.invDelay, " тик", v -> c.invDelay = (int) v)); y += 24;
@@ -166,6 +189,17 @@ public class MenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        // выбор кнопки-активатора: первая нажатая клавиша (Esc — отмена)
+        if (capturing) {
+            long w = GLFW.glfwGetCurrentContext();
+            if (w != 0L) for (int k = 32; k <= 348; k++) {
+                if (GLFW.glfwGetKey(w, k) != GLFW.GLFW_PRESS) continue;
+                if (k != GLFW.GLFW_KEY_ESCAPE) Aim.cfg.armKey = k;
+                capturing = false;
+                if (keyBtn != null) keyBtn.setMessage(keyLabel());
+                break;
+            }
+        }
         super.render(g, mouseX, mouseY, delta);
         String t = "Espada — " + TABS[tab];
         int top = Math.max(40, this.height / 2 - 90);
