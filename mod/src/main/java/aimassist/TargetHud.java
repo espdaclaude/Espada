@@ -119,10 +119,23 @@ public class TargetHud {
         // ---------- раскладка ----------
         boolean badge = c.armGate && c.armBadge;
         boolean right = c.thudPos != null && c.thudPos.endsWith("r"), bottom = c.thudPos != null && c.thudPos.startsWith("b");
+        boolean tbadge = c.trigger && c.triggerBadge;
+        int tbh = tbadge && right && !bottom ? 13 : 0;   // табличка триггера занимает верх правого угла — сдвигаем остальное вниз
         int bh = badge ? 16 : 0;
         int px = right ? sw - W - M : M;
-        int py = bottom ? sh - 70 - H : M + bh;
-        int by = bottom ? py + H + 3 : M;
+        int py = bottom ? sh - 70 - H : M + bh + tbh;
+        int by = bottom ? py + H + 3 : M + tbh;
+
+        // ---------- табличка «Триггер включён» (правый верхний угол, чуть меньше значка активации) ----------
+        if (tbadge) {
+            boolean on = Aim.active();
+            String tl = on ? "Триггер включён" : "Триггер · " + Aim.keyName(c.armKey);
+            int tw = font.width(tl) + 16;
+            int tx0 = sw - tw - M;
+            panel(g, tx0, M, tw, 11, 1.0);
+            g.fill(tx0 + 5, M + 4, tx0 + 7, M + 6, a(on ? HI : MU, 1.0));
+            g.drawString(font, tl, tx0 + 10, M + 2, a(on ? TX : MU, 1.0), true);
+        }
 
         // ---------- значок активации ----------
         if (badge) {

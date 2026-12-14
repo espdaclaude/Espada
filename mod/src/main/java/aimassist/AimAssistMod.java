@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
@@ -48,6 +49,7 @@ public class AimAssistMod implements ClientModInitializer {
         // кнопка «Espada» в меню паузы (Esc)
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (screen instanceof ContainerScreen || screen instanceof ShulkerBoxScreen) ChestTools.addButtons((AbstractContainerScreen<?>) screen, w, h);
+            if (screen instanceof InventoryScreen inv) ArmorButton.addButton(inv, w, h);
             if (screen instanceof PauseScreen)
                 Screens.getButtons(screen).add(Button.builder(Component.literal("§dEspada §f⚙"),
                     b -> client.setScreen(new MenuScreen(screen))).bounds(6, 6, 100, 20).build());

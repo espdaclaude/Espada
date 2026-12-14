@@ -113,6 +113,17 @@ public class MenuScreen extends Screen {
             }
             case 1 -> {
                 addRenderableWidget(toggle(cx, y, cw, "Триггербот", () -> c.trigger, v -> c.trigger = v)); y += 24;
+                // готовые наборы: выставляют режим, готовность, дальность и компенсацию пинга одним нажатием
+                addRenderableWidget(Button.builder(Component.literal((!Aim.comboMode() ? "§d▶ §f" : "") + "Пресет: Хиты"), b -> {
+                    c.triggerMode = "hits"; c.triggerCooldown = 0.93; c.triggerRange = 5.0; c.triggerPing = true; c.triggerHold = false;
+                    Aim.say("Пресет «Хиты»: готовность 93%, дальность 5, пинг учитывается");
+                    this.rebuildWidgets();
+                }).bounds(cx, y, cw / 2 - 2, 20).build());
+                addRenderableWidget(Button.builder(Component.literal((Aim.comboMode() ? "§d▶ §f" : "") + "Пресет: Комбо"), b -> {
+                    c.triggerMode = "combo"; c.comboCooldown = 0.85; c.triggerRange = 5.0; c.triggerPing = true; c.triggerHold = false;
+                    Aim.say("Пресет «Комбо»: готовность 85%, дальность 5, пинг учитывается");
+                    this.rebuildWidgets();
+                }).bounds(cx + cw / 2 + 2, y, cw / 2 - 2, 20).build()); y += 24;
                 addRenderableWidget(Button.builder(Component.literal("Режим: " + (Aim.comboMode() ? "Комбо хиты" : "Хиты")), b -> {
                     c.triggerMode = Aim.comboMode() ? "hits" : "combo";
                     b.setMessage(Component.literal("Режим: " + (Aim.comboMode() ? "Комбо хиты" : "Хиты")));
@@ -121,6 +132,8 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new Slider(cx, y, cw, "Готовность (комбо)", 30, 100, 1, c.comboCooldown * 100, "%", v -> c.comboCooldown = v / 100)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Дальность удара", 1, 5, 0.5, Mth.clamp(c.triggerRange, 1, 5), " бл.", v -> c.triggerRange = v)); y += 24;
                 addRenderableWidget(toggle(cx, y, cw, "Только при зажатой кнопке", () -> c.triggerHold, v -> c.triggerHold = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw / 2 - 2, "Учёт пинга", () -> c.triggerPing, v -> c.triggerPing = v));
+                addRenderableWidget(toggle(cx + cw / 2 + 2, y, cw / 2 - 2, "Табличка", () -> c.triggerBadge, v -> c.triggerBadge = v)); y += 24;
                 addRenderableWidget(Button.builder(Component.literal("Кнопка: " + Aim.MOUSE_BTN[Aim.holdButton()]), b -> {
                     c.triggerButton = (Aim.holdButton() + 1) % Aim.MOUSE_BTN.length;
                     b.setMessage(Component.literal("Кнопка: " + Aim.MOUSE_BTN[Aim.holdButton()]));
@@ -174,7 +187,7 @@ public class MenuScreen extends Screen {
                 addRenderableWidget(new Slider(cx, y, cw, "Держится после удара", 2, 30, 1, c.thudHold, " с", v -> c.thudHold = v));
             }
             default -> {
-                addRenderableWidget(toggle(cx, y, cw, "Авто-броня", () -> c.autoArmor, v -> c.autoArmor = v)); y += 24;
+                addRenderableWidget(toggle(cx, y, cw, "Кнопка брони «Н» в инвентаре", () -> c.armorButton, v -> c.armorButton = v)); y += 24;
                 addRenderableWidget(toggle(cx, y, cw, "Лучшее оружие", () -> c.autoWeapon, v -> c.autoWeapon = v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Слот оружия", 1, 9, 1, c.weaponSlot, "", v -> c.weaponSlot = (int) v)); y += 24;
                 addRenderableWidget(new Slider(cx, y, cw, "Задержка", 1, 40, 1, c.invDelay, " тик", v -> c.invDelay = (int) v)); y += 24;

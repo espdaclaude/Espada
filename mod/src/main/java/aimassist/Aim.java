@@ -57,7 +57,10 @@ public class Aim {
         boolean totemHud = true;   // счётчик тотемов у хотбара
         boolean autoTotem = true; String totemMode = "always"; double totemHp = 10; int totemDelay = 3;
         // менеджер инвентаря
-        boolean autoArmor = true, autoWeapon = true; int weaponSlot = 1, invDelay = 5;
+        boolean autoArmor = false, autoWeapon = true;   // autoArmor больше не используется: броня надевается кнопкой «Н» в инвентаре (ArmorButton)
+        boolean triggerBadge = true;  // табличка «Триггер включён» в правом углу
+        boolean triggerPing = true;   // компенсация пинга: удар отправляется чуть раньше, чтобы на сервере он пришёл на полной готовности
+         int weaponSlot = 1, invDelay = 5;
         boolean chestButtons = true; int chestDelay = 1;  // кнопки в сундуке (сложить / лучшее / фасовка) и пауза между действиями, тики
         int chestApples = 15, chestPearls = 16, chestPotions = 0;  // «Лучшее» добирает до этого числа яблок и перлов; зелий 0 — все
         java.util.Map<String, Integer> layout = new java.util.HashMap<>();
@@ -134,7 +137,7 @@ public class Aim {
     static void status() {
         say((allowed(Minecraft.getInstance()) ? "" : "§cсервер не в списке, мод выключен§r ") + String.format("наводка: %s, триггер: " + (cfg.trigger ? (comboMode() ? "комбо" : "хиты") : "выкл") + ", тотем: %s, инвентарь: %s, круг %.0f°, сила %.2f, дистанция %.1f",
             cfg.enabled ? "вкл" : "выкл", cfg.autoTotem ? "вкл" : "выкл",
-            (cfg.autoArmor || cfg.autoWeapon) ? "вкл" : "выкл", cfg.radius, cfg.smooth, cfg.range));
+            cfg.autoWeapon ? "вкл" : "выкл", cfg.radius, cfg.smooth, cfg.range));
         if (cfg.armGate) say("активация [" + keyName(cfg.armKey) + "]: " + (armed ? "включена" : "выключена"));
     }
 
@@ -223,18 +226,6 @@ public class Aim {
     static void manage(Minecraft mc) {
         LocalPlayer p = mc.player;
         var inv = p.getInventory();
-        if (cfg.autoArmor) {
-            String[] suf = {"_helmet", "_chestplate", "_leggings", "_boots"};
-            for (int k = 0; k < 4; k++) {
-                if (!p.inventoryMenu.getSlot(5 + k).getItem().isEmpty()) continue;
-                int bi = -1, bs = 0;
-                for (int i = 0; i < 36; i++) {
-                    String n = id(inv.getItem(i));
-                    if (n.endsWith(suf[k])) { int sc = armorScore(n); if (sc > bs) { bs = sc; bi = i; } }
-                }
-                if (bi >= 0) { click(mc, screenSlot(bi), 0, ClickType.QUICK_MOVE); return; }
-            }
-        }
         if (cfg.layout != null)
             for (var e : cfg.layout.entrySet()) {
                 int slot = (int) Mth.clamp(e.getValue() - 1, 0, 8);
@@ -328,25 +319,39 @@ public class Aim {
      * и готовность выше comboCooldown. Так удары идут чаще кулдауна оружия и цель не выходит из комбо,
      * а удар не пропадает впустую внутри кадров неуязвимости.
      */
+    /** Задержка до сервера в тиках (пинг / 2 — путь «туда»); 0, если пинг неизвестен или компенсация выключена. */
+    static float lagTicks(Minecraft mc) {
+        if (!cfg.triggerPing || mc.getConnection() == null || mc.player == null) return 0f;
+        var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+        if (info == null) return 0f;
+        return (float) Mth.clamp(info.getLatency() / 100.0, 0.0, 2.0);   // мс / 2 / 50 мс на тик
+    }
+
     static void trigger(Minecraft mc) {
         if (!cfg.trigger || !active()) return;
         if (cfg.triggerHold && !holdDown()) return;   // режим «по удержанию»: без зажатой кнопки не бьёт
         LocalPlayer p = mc.player;
         boolean combo = comboMode();
-        if (p.getAttackStrengthScale(0f) < Mth.clamp(combo ? cfg.comboCooldown : cfg.triggerCooldown, 0.3, 1.0)) return;
+        float lag = lagTicks(mc);
+        // готовность считаем на момент прихода пакета на сервер: бьём на долю тика раньше, чем кулдаун «виден» клиенту
+        if (p.getAttackStrengthScale(lag) < Mth.clamp(combo ? cfg.comboCooldown : cfg.triggerCooldown, 0.3, 1.0)) return;
         double reach = Mth.clamp(cfg.triggerRange, 1.0, 5.0);
         Vec3 eye = p.getEyePosition(), end = eye.add(p.getViewVector(1f).scale(reach));
         Player best = null;
         double bd = Double.MAX_VALUE;
         for (Player e : mc.level.players()) {
             if (e == p || !e.isAlive() || e.isSpectator()) continue;
-            var hit = e.getBoundingBox().inflate(0.1).clip(eye, end);
+            // хитбокс чуть шире у движущейся цели: пока удар идёт до сервера, она смещается
+            double mv = Math.hypot(e.getDeltaMovement().x, e.getDeltaMovement().z);
+            double pad = 0.1 + Math.min(0.2, mv * (0.5 + lag));
+            var hit = e.getBoundingBox().inflate(pad).clip(eye, end);
             if (hit.isEmpty() || !p.hasLineOfSight(e)) continue;
             double d = eye.distanceToSqr(hit.get());
             if (d < bd) { bd = d; best = e; }
         }
         if (best == null) return;
-        if (combo && best.hurtTime > 0) return;   // у цели ещё кадры неуязвимости после прошлого удара — ждём их конца
+        // комбо: ждём конца кадров неуязвимости цели, но с запасом на пинг — удар как раз дойдёт, когда они закончатся
+        if (combo && best.hurtTime > Math.round(lag)) return;
         mc.gameMode.attack(p, best);
         p.swing(InteractionHand.MAIN_HAND);
     }
@@ -355,6 +360,7 @@ public class Aim {
         if (mc.player == null || mc.level == null) { armed = false; lastHitId = -1; return; }
         target = null;
         ChestTools.tick(mc);
+        ArmorButton.tick(mc);
         if (++t % 20 == 0) pollCfg();
         if (!allowed(mc)) return;
         armTick(mc);
