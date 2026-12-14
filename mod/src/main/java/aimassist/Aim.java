@@ -37,6 +37,7 @@ public class Aim {
         boolean customTitle = true;   // главное меню Espada вместо ванильного
         // интерфейс: прочность брони у хотбара и компактный чат
         boolean armorHud = true;
+        boolean armorButton = true;   // нужно для ArmorButton.java
         boolean compactChat = true; double chatWidth = 55, chatHeight = 45, chatScale = 85;  // проценты от слайдеров игры
         // триггербот: сам бьёт, когда прицел наведён на игрока
         boolean trigger = false; double triggerRange = 5.0;  // дальность триггербота, блоки (1–5)
